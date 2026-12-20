@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "DBJson.h"
-#include "profiler.h"
+#include "Profiler.h"
 
 #include "base64.h"
 
@@ -24,23 +24,23 @@ namespace TheWorld_MapManager
 
 		if (g_mapConfFilePath.length() == 0)
 		{
-			std::string confFilePath = dataPath() + "\\Conf\\DBJson.json";
+			std::string confFilePath = tw_path_join(dataPath(), "Conf", "DBJson.json");
 			std::ifstream jsonFile(confFilePath);
 			if (jsonFile.fail() || !jsonFile.is_open())
 				throw(MapManagerExceptionDBException(__FUNCTION__, "Could not open json conf file for reading", confFilePath.c_str()));
 			Json::Value root;
 			jsonFile >> root;
-			g_DBDir = dataPath() + "\\" + root["DBDir"].asString();
+			g_DBDir = tw_resolve_path(root["DBDir"].asString(), dataPath());
 			std::string mapName = root["MapName"].asString();
-			g_mapConfFilePath = g_DBDir + "\\" + mapName + ".json";
+			g_mapConfFilePath = tw_path_join(g_DBDir, mapName + ".json");
 
 			// Check Map Config File
 			{
 				if (not fs::exists(g_DBDir))
 					fs::create_directories(g_DBDir);
 
-				if (not fs::exists(g_DBDir + "\\" + "maps"))
-					fs::create_directories(g_DBDir + "\\" + "maps");
+				if (not fs::exists(tw_path_join(g_DBDir, "maps")))
+					fs::create_directories(tw_path_join(g_DBDir, "maps"));
 
 				std::ifstream jsonMapConfigFile(g_mapConfFilePath);
 				if (jsonMapConfigFile.fail() || !jsonMapConfigFile.is_open())
@@ -90,19 +90,19 @@ namespace TheWorld_MapManager
 		throw(MapManagerExceptionDBExceptionNotImpl(__FUNCTION__));
 	}
 
-	__int64 DBJson::addWDAndVertices(WorldDefiner* pWD, std::vector<GridVertex>& vectGridVertices)
+	int64_t DBJson::addWDAndVertices(WorldDefiner* pWD, std::vector<GridVertex>& vectGridVertices)
 	{
 		throw(MapManagerExceptionDBExceptionNotImpl(__FUNCTION__));
 		return -1;
 	}
 
-	bool DBJson::eraseWD(__int64 wdRowid)
+	bool DBJson::eraseWD(int64_t wdRowid)
 	{
 		throw(MapManagerExceptionDBExceptionNotImpl(__FUNCTION__));
 		return false;
 	}
 
-	void DBJson::updateAltitudeOfVertex(__int64 vertexRowid, float altitude)
+	void DBJson::updateAltitudeOfVertex(int64_t vertexRowid, float altitude)
 	{
 		throw(MapManagerExceptionDBExceptionNotImpl(__FUNCTION__));
 	}
@@ -112,7 +112,7 @@ namespace TheWorld_MapManager
 		throw(MapManagerExceptionDBExceptionNotImpl(__FUNCTION__));
 	}
 
-	void DBJson::getVertex(__int64 vertexRowid, GridVertex& gridVertex, int level)
+	void DBJson::getVertex(int64_t vertexRowid, GridVertex& gridVertex, int level)
 	{
 		throw(MapManagerExceptionDBExceptionNotImpl(__FUNCTION__));
 	}
@@ -139,13 +139,13 @@ namespace TheWorld_MapManager
 		return false;
 	}
 
-	bool DBJson::getWD(__int64 wdRowid, WorldDefiner& WD)
+	bool DBJson::getWD(int64_t wdRowid, WorldDefiner& WD)
 	{
 		throw(MapManagerExceptionDBExceptionNotImpl(__FUNCTION__));
 		return false;
 	}
 
-	void DBJson::getWDRowIdForVertex(__int64 vertexRowid, std::vector<__int64>& vectWDRowId)
+	void DBJson::getWDRowIdForVertex(int64_t vertexRowid, std::vector<int64_t>& vectWDRowId)
 	{
 		throw(MapManagerExceptionDBExceptionNotImpl(__FUNCTION__));
 	}
@@ -175,7 +175,7 @@ namespace TheWorld_MapManager
 		if (!fs::exists(textureRectDirPath))
 			fs::create_directories(textureRectDirPath);
 
-		std::string textureRectPath = textureRectDirPath + "\\" + textureRectPos.getName() + ".json";;
+		std::string textureRectPath = tw_path_join(textureRectDirPath, textureRectPos.getName() + ".json");
 		if (!fs::exists(textureRectPath))
 			return textureRectTime;
 
@@ -211,7 +211,7 @@ namespace TheWorld_MapManager
 		if (!fs::exists(textureRectDirPath))
 			fs::create_directories(textureRectDirPath);
 
-		std::string textureRectPath = textureRectDirPath + "\\" + textureRectPos.getName() + ".json";;
+		std::string textureRectPath = tw_path_join(textureRectDirPath, textureRectPos.getName() + ".json");
 
 		std::string timeStr;
 		if (TheWorld_Utils::time_point_zero(textureRectTime))
@@ -508,10 +508,10 @@ namespace TheWorld_MapManager
 		terrainEdit.noise.desideredMinHeight = float(rootTerrainData["grp_noise"]["025_desideredMinHeight"].asDouble());
 		terrainEdit.noise.desideredMinHeightMandatory = rootTerrainData["grp_noise"]["026_desideredMinHeigthMandatory"].asBool();
 
-		strcpy_s(terrainEdit.extraValues.lowElevationTexName_r, sizeof(terrainEdit.extraValues.lowElevationTexName_r), rootTerrainData["010_lowElevationTexName_r"].asString().c_str());
-		strcpy_s(terrainEdit.extraValues.highElevationTexName_g, sizeof(terrainEdit.extraValues.highElevationTexName_g), rootTerrainData["011_highElevationTexName_g"].asString().c_str());
-		strcpy_s(terrainEdit.extraValues.dirtTexName_b, sizeof(terrainEdit.extraValues.dirtTexName_b), rootTerrainData["012_dirtTexName_b"].asString().c_str());
-		strcpy_s(terrainEdit.extraValues.rocksTexName_a, sizeof(terrainEdit.extraValues.rocksTexName_a), rootTerrainData["013_rocksTexName_a"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues.lowElevationTexName_r, sizeof(terrainEdit.extraValues.lowElevationTexName_r), rootTerrainData["010_lowElevationTexName_r"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues.highElevationTexName_g, sizeof(terrainEdit.extraValues.highElevationTexName_g), rootTerrainData["011_highElevationTexName_g"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues.dirtTexName_b, sizeof(terrainEdit.extraValues.dirtTexName_b), rootTerrainData["012_dirtTexName_b"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues.rocksTexName_a, sizeof(terrainEdit.extraValues.rocksTexName_a), rootTerrainData["013_rocksTexName_a"].asString().c_str());
 		//terrainEdit.splatmapNeedRegen(rootTerrainData["004_splatmapNeedRegen"].asBool());
 		//terrainEdit.colormapNeedRegen(rootTerrainData["005_colormapNeedRegen"].asBool());
 		terrainEdit.globalmapNeedRegen(rootTerrainData["006_globalmapNeedRegen"].asBool());
@@ -533,18 +533,18 @@ namespace TheWorld_MapManager
 		terrainEdit.extraValues.canContainSea = rootTerrainData["028_containsSea"].asInt();
 		terrainEdit.extraValues1.continentId = rootTerrainData["029_continentId"].asInt();
 
-		strcpy_s(terrainEdit.extraValues1.northGroundTextures.lowElevationTexName_r, sizeof(terrainEdit.extraValues1.northGroundTextures.lowElevationTexName_r), rootTerrainData["grp_northGroundTextures"]["lowElevationTexName_r"].asString().c_str());
-		strcpy_s(terrainEdit.extraValues1.northGroundTextures.highElevationTexName_g, sizeof(terrainEdit.extraValues1.northGroundTextures.highElevationTexName_g), rootTerrainData["grp_northGroundTextures"]["highElevationTexName_g"].asString().c_str());
-		strcpy_s(terrainEdit.extraValues1.northGroundTextures.dirtTexName_b, sizeof(terrainEdit.extraValues1.northGroundTextures.dirtTexName_b), rootTerrainData["grp_northGroundTextures"]["dirtTexName_b"].asString().c_str());
-		strcpy_s(terrainEdit.extraValues1.northGroundTextures.rocksTexName_a, sizeof(terrainEdit.extraValues1.northGroundTextures.rocksTexName_a), rootTerrainData["grp_northGroundTextures"]["rocksTexName_a"].asString().c_str());
-		strcpy_s(terrainEdit.extraValues1.westGroundTextures.lowElevationTexName_r, sizeof(terrainEdit.extraValues1.westGroundTextures.lowElevationTexName_r), rootTerrainData["grp_westGroundTextures"]["lowElevationTexName_r"].asString().c_str());
-		strcpy_s(terrainEdit.extraValues1.westGroundTextures.highElevationTexName_g, sizeof(terrainEdit.extraValues1.westGroundTextures.highElevationTexName_g), rootTerrainData["grp_westGroundTextures"]["highElevationTexName_g"].asString().c_str());
-		strcpy_s(terrainEdit.extraValues1.westGroundTextures.dirtTexName_b, sizeof(terrainEdit.extraValues1.westGroundTextures.dirtTexName_b), rootTerrainData["grp_westGroundTextures"]["dirtTexName_b"].asString().c_str());
-		strcpy_s(terrainEdit.extraValues1.westGroundTextures.rocksTexName_a, sizeof(terrainEdit.extraValues1.westGroundTextures.rocksTexName_a), rootTerrainData["grp_westGroundTextures"]["rocksTexName_a"].asString().c_str());
-		strcpy_s(terrainEdit.extraValues1.northwestGroundTextures.lowElevationTexName_r, sizeof(terrainEdit.extraValues1.northwestGroundTextures.lowElevationTexName_r), rootTerrainData["grp_northwestGroundTextures"]["lowElevationTexName_r"].asString().c_str());
-		strcpy_s(terrainEdit.extraValues1.northwestGroundTextures.highElevationTexName_g, sizeof(terrainEdit.extraValues1.northwestGroundTextures.highElevationTexName_g), rootTerrainData["grp_northwestGroundTextures"]["highElevationTexName_g"].asString().c_str());
-		strcpy_s(terrainEdit.extraValues1.northwestGroundTextures.dirtTexName_b, sizeof(terrainEdit.extraValues1.northwestGroundTextures.dirtTexName_b), rootTerrainData["grp_northwestGroundTextures"]["dirtTexName_b"].asString().c_str());
-		strcpy_s(terrainEdit.extraValues1.northwestGroundTextures.rocksTexName_a, sizeof(terrainEdit.extraValues1.northwestGroundTextures.rocksTexName_a), rootTerrainData["grp_northwestGroundTextures"]["rocksTexName_a"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues1.northGroundTextures.lowElevationTexName_r, sizeof(terrainEdit.extraValues1.northGroundTextures.lowElevationTexName_r), rootTerrainData["grp_northGroundTextures"]["lowElevationTexName_r"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues1.northGroundTextures.highElevationTexName_g, sizeof(terrainEdit.extraValues1.northGroundTextures.highElevationTexName_g), rootTerrainData["grp_northGroundTextures"]["highElevationTexName_g"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues1.northGroundTextures.dirtTexName_b, sizeof(terrainEdit.extraValues1.northGroundTextures.dirtTexName_b), rootTerrainData["grp_northGroundTextures"]["dirtTexName_b"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues1.northGroundTextures.rocksTexName_a, sizeof(terrainEdit.extraValues1.northGroundTextures.rocksTexName_a), rootTerrainData["grp_northGroundTextures"]["rocksTexName_a"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues1.westGroundTextures.lowElevationTexName_r, sizeof(terrainEdit.extraValues1.westGroundTextures.lowElevationTexName_r), rootTerrainData["grp_westGroundTextures"]["lowElevationTexName_r"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues1.westGroundTextures.highElevationTexName_g, sizeof(terrainEdit.extraValues1.westGroundTextures.highElevationTexName_g), rootTerrainData["grp_westGroundTextures"]["highElevationTexName_g"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues1.westGroundTextures.dirtTexName_b, sizeof(terrainEdit.extraValues1.westGroundTextures.dirtTexName_b), rootTerrainData["grp_westGroundTextures"]["dirtTexName_b"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues1.westGroundTextures.rocksTexName_a, sizeof(terrainEdit.extraValues1.westGroundTextures.rocksTexName_a), rootTerrainData["grp_westGroundTextures"]["rocksTexName_a"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues1.northwestGroundTextures.lowElevationTexName_r, sizeof(terrainEdit.extraValues1.northwestGroundTextures.lowElevationTexName_r), rootTerrainData["grp_northwestGroundTextures"]["lowElevationTexName_r"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues1.northwestGroundTextures.highElevationTexName_g, sizeof(terrainEdit.extraValues1.northwestGroundTextures.highElevationTexName_g), rootTerrainData["grp_northwestGroundTextures"]["highElevationTexName_g"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues1.northwestGroundTextures.dirtTexName_b, sizeof(terrainEdit.extraValues1.northwestGroundTextures.dirtTexName_b), rootTerrainData["grp_northwestGroundTextures"]["dirtTexName_b"].asString().c_str());
+		tw_strcpy_s(terrainEdit.extraValues1.northwestGroundTextures.rocksTexName_a, sizeof(terrainEdit.extraValues1.northwestGroundTextures.rocksTexName_a), rootTerrainData["grp_northwestGroundTextures"]["rocksTexName_a"].asString().c_str());
 
 		// override: forcing terrain [re-]generation because terrain data are not available on the DB
 		terrainEdit.heightsNeedRegen(true);
@@ -588,7 +588,7 @@ namespace TheWorld_MapManager
 		std::replace(fileName.begin(), fileName.end(), ' ', '_');
 		std::replace(fileName.begin(), fileName.end(), '.', '_');
 		std::replace(fileName.begin(), fileName.end(), ':', '-');
-		std::string quadrantImportFilePath = quadrantImportDirPath + "\\" + fileName + ".json";
+		std::string quadrantImportFilePath = tw_path_join(quadrantImportDirPath, fileName + ".json");
 
 		Json::Value quadrants;
 		//int index = 0;
@@ -613,9 +613,8 @@ namespace TheWorld_MapManager
 		std::ofstream quadrantImportFile(quadrantImportFilePath, ios_base::out);
 		if (quadrantImportFile.fail() || !quadrantImportFile.is_open())
 		{
-			char errMsg[512];
 			int err = errno;
-			strerror_s(errMsg, sizeof(errMsg), err);
+			std::string errMsg = std::error_code(err, std::generic_category()).message();
 			std::string s = "Could not open json import quadrants file for writing " + quadrantImportFilePath + " - " + errMsg + "(" + std::to_string(err) + ")";
 			PLOG_ERROR << s;
 			throw(MapManagerExceptionDBException(__FUNCTION__, s.c_str()));
@@ -1288,7 +1287,7 @@ namespace TheWorld_MapManager
 
 	std::string DBJson::getTextureRectDirPath(float gridStepInWU, size_t numVerticesPerSize, size_t level)
 	{
-		std::string textureRectDirPath = getQuadrantDirPath(gridStepInWU, numVerticesPerSize, level) + "\\MapRects";
+		std::string textureRectDirPath = tw_path_join(getQuadrantDirPath(gridStepInWU, numVerticesPerSize, level), "MapRects");
 		if (!fs::exists(textureRectDirPath))
 			fs::create_directories(textureRectDirPath);
 		return textureRectDirPath;
@@ -1296,12 +1295,17 @@ namespace TheWorld_MapManager
 
 	std::string DBJson::getQuadrantDirPath(float gridStepInWU, size_t numVerticesPerSize, size_t level)
 	{
-		return g_DBDir + "\\maps\\" + readParam(DBInterface::c_mapNameParamName) + "\\" + "ST-" + std::to_string(gridStepInWU) + "_SZ-" + std::to_string(numVerticesPerSize) + "\\L-" + std::to_string(level);
+		return tw_path_join(
+			g_DBDir,
+			"maps",
+			readParam(DBInterface::c_mapNameParamName),
+			"ST-" + std::to_string(gridStepInWU) + "_SZ-" + std::to_string(numVerticesPerSize),
+			"L-" + std::to_string(level));
 	}
 
 	std::string DBJson::getQuadrantImportDirPath(float gridStepInWU, size_t numVerticesPerSize, size_t level)
 	{
-		std::string quadrantImportDirPath = getQuadrantDirPath(gridStepInWU, numVerticesPerSize, level) + "\\Import";
+		std::string quadrantImportDirPath = tw_path_join(getQuadrantDirPath(gridStepInWU, numVerticesPerSize, level), "Import");
 		if (!fs::exists(quadrantImportDirPath))
 			fs::create_directories(quadrantImportDirPath);
 		return quadrantImportDirPath;
@@ -1314,7 +1318,7 @@ namespace TheWorld_MapManager
 
 	std::string DBJson::getQuadrantFilePath(float gridStepInWU, size_t numVerticesPerSize, size_t level, float lowerXGridVertex, float lowerZGridVertex)
 	{
-		std::string quadrantDirPath =getQuadrantDirPath(gridStepInWU, numVerticesPerSize, level) + "\\X-" + std::to_string(lowerXGridVertex) + "_Z-" + std::to_string(lowerZGridVertex) + ".json";
+		std::string quadrantDirPath = tw_path_join(getQuadrantDirPath(gridStepInWU, numVerticesPerSize, level), "X-" + std::to_string(lowerXGridVertex) + "_Z-" + std::to_string(lowerZGridVertex) + ".json");
 		return quadrantDirPath;
 	}
 

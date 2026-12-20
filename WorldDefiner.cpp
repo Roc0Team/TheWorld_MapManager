@@ -54,7 +54,7 @@ namespace TheWorld_MapManager
 		}
 	}
 
-	void WorldDefiner::setInternalValues(float posX, float posZ, int level, enum class WDType type, float radius, float azimuth, float azimuthDegree, float strength, float AOE, enum class WDFunctionType functionType, __int64 rowid, void* fp)
+	void WorldDefiner::setInternalValues(float posX, float posZ, int level, enum class WDType type, float radius, float azimuth, float azimuthDegree, float strength, float AOE, enum class WDFunctionType functionType, int64_t rowid, void* fp)
 	{
 		m_posX = posX;
 		m_posZ = posZ;

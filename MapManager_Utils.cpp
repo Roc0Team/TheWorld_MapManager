@@ -3,6 +3,7 @@
 
 #include "MapManager_Utils.h"
 #include "MapManagerException.h"
+#include "Utils.h"
 
 namespace TheWorld_MapManager
 {
@@ -29,7 +30,7 @@ namespace TheWorld_MapManager
             while (s_concurrentExecutions >= maxConcurrentExecutions)
             {
                 s_mtx.unlock();
-                Sleep(1);
+                tw_sleep_ms(1);
                 s_mtx.lock();
             }
             // s_concurrentExecutions is less than maxConcurrentExecutions and the mutex is locked
@@ -42,7 +43,7 @@ namespace TheWorld_MapManager
                 break;
             }
             s_mtx.unlock();
-            Sleep(1);
+            tw_sleep_ms(1);
         }
     }
 
@@ -55,54 +56,31 @@ namespace TheWorld_MapManager
     
     std::string ToString(GUID* guid)
     {
-        char guid_string[37]; // 32 hex chars + 4 hyphens + null terminator
-        snprintf(
-            guid_string, sizeof(guid_string),
-            "%08x-%04x-%04x-%02x%02x-%02x%02x%02x%02x%02x%02x",
-            guid->Data1, guid->Data2, guid->Data3,
-            guid->Data4[0], guid->Data4[1], guid->Data4[2],
-            guid->Data4[3], guid->Data4[4], guid->Data4[5],
-            guid->Data4[6], guid->Data4[7]);
-        return guid_string;
+        return tw_guid_to_string(guid);
     }
 
     std::string getModuleLoadPath(void)
 	{
-        char path[MAX_PATH];
-        HMODULE hm = NULL;
-
-        if (GetModuleHandleEx(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)getModuleLoadPath, &hm) == 0)
-        {
-            int ret = GetLastError();
-            sprintf_s(path, sizeof(path), "GetModuleHandle failed trying to get DLL Load path, error = %d\n", ret);
-            throw(MapManagerExceptionUnexpectedError(path));
-        }
-        if (GetModuleFileNameA(hm, path, sizeof(path)) == 0)
-        {
-            int ret = GetLastError();
-            sprintf_s(path, sizeof(path), "GetModuleFileName failed trying to get DLL Load path, error = %d\n", ret);
-            throw(MapManagerExceptionUnexpectedError(path));
-        }
-
-        int l = (int)strlen(path);
-        for (int i = l; i >= 0; i--)
-            if (path[i] == '\\')
-            {
-                path[i] = '\0';
-                break;
-            }
-        
-        std::string s = path;
-
-        return s;
+        return TheWorld_Utils::getModuleLoadPath();
 	}
 
     void MapManagerUtils::staticInit(const char* logPath, plog::Severity sev, plog::IAppender* appender)
     {
+        if (appender != nullptr && appender == plog::get())
+        {
+            // The shared plog logger has already been initialized by the host application.
+            plog::get()->setMaxSeverity(sev);
+            return;
+        }
         if (appender == nullptr)
-            plog::init(sev, logPath, 10000000, 3);
+        {
+            if (logPath != nullptr)
+                plog::init(sev, logPath, 10000000, 3).setMaxSeverity(sev);
+            else
+                plog::init(sev).setMaxSeverity(sev);
+        }
         else
-            plog::init(sev, appender);
+            plog::init(sev, appender).setMaxSeverity(sev);
 
         PLOG(plog::get()->getMaxSeverity()) << "***************";
         PLOG(plog::get()->getMaxSeverity()) << "Log initilized!";

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "framework.h"
+
 #include <string>
 #include <exception>
 
@@ -10,7 +12,7 @@ namespace TheWorld_MapManager
 	class MapManagerException : public exception
 	{
 	public:
-		_declspec(dllexport) MapManagerException(const char* function, const char* message = NULL, const char* message2 = NULL, int rc = 0)
+		THEWORLD_API MapManagerException(const char* function, const char* message = NULL, const char* message2 = NULL, int rc = 0)
 		{ 
 			string f = "";
 			if (function != nullptr && strlen(function) > 0)
@@ -38,7 +40,7 @@ namespace TheWorld_MapManager
 				}
 			}
 		};
-		_declspec(dllexport) ~MapManagerException() {};
+		THEWORLD_API ~MapManagerException() {};
 
 		const char* what() const throw ()
 		{
@@ -59,7 +61,7 @@ namespace TheWorld_MapManager
 	class MapManagerExceptionWrongInput : public MapManagerException
 	{
 	public:
-		_declspec(dllexport) MapManagerExceptionWrongInput(const char* function, const char* message = NULL) : MapManagerException(function, message)
+		THEWORLD_API MapManagerExceptionWrongInput(const char* function, const char* message = NULL) : MapManagerException(function, message)
 		{
 			m_exceptionName = "MapManagerExceptionWrongInput"; 
 		};
@@ -68,7 +70,7 @@ namespace TheWorld_MapManager
 	class MapManagerExceptionUnexpectedError : public MapManagerException
 	{
 	public:
-		_declspec(dllexport) MapManagerExceptionUnexpectedError(const char* function, const char* message = NULL) : MapManagerException(function, message) 
+		THEWORLD_API MapManagerExceptionUnexpectedError(const char* function, const char* message = NULL) : MapManagerException(function, message)
 		{
 			m_exceptionName = "MapManagerExceptionUnexpectedError"; 
 		};
@@ -77,7 +79,7 @@ namespace TheWorld_MapManager
 	class MapManagerExceptionDuplicate : public MapManagerException
 	{
 	public:
-		_declspec(dllexport) MapManagerExceptionDuplicate(const char* function, const char* message = NULL) : MapManagerException(function, message)
+		THEWORLD_API MapManagerExceptionDuplicate(const char* function, const char* message = NULL) : MapManagerException(function, message)
 		{
 			m_exceptionName = "MapManagerExceptionDuplicate"; 
 		};
@@ -86,7 +88,7 @@ namespace TheWorld_MapManager
 	class MapManagerExceptionDBException : public MapManagerException
 	{
 	public:
-		_declspec(dllexport) MapManagerExceptionDBException(const char* function, const char* message = NULL, const char* message2 = NULL, int rc = 0) : MapManagerException(function, message, message2, rc)
+		THEWORLD_API MapManagerExceptionDBException(const char* function, const char* message = NULL, const char* message2 = NULL, int rc = 0) : MapManagerException(function, message, message2, rc)
 		{
 			m_exceptionName = "MapManagerExceptionDBException"; 
 		};
@@ -95,7 +97,7 @@ namespace TheWorld_MapManager
 	class MapManagerExceptionDBExceptionNotImpl : public MapManagerExceptionDBException
 	{
 	public:
-		_declspec(dllexport) MapManagerExceptionDBExceptionNotImpl(const char* function) : MapManagerExceptionDBException(function)
+		THEWORLD_API MapManagerExceptionDBExceptionNotImpl(const char* function) : MapManagerExceptionDBException(function)
 		{
 			m_exceptionName = "MapManagerExceptionDBExceptionNotImpl";
 		};
@@ -104,7 +106,7 @@ namespace TheWorld_MapManager
 	class MapManagerExceptionDBExceptionNotInitialized : public MapManagerExceptionDBException
 	{
 	public:
-		_declspec(dllexport) MapManagerExceptionDBExceptionNotInitialized(const char* function) : MapManagerExceptionDBException(function)
+		THEWORLD_API MapManagerExceptionDBExceptionNotInitialized(const char* function) : MapManagerExceptionDBException(function)
 		{
 			m_exceptionName = "MapManagerExceptionDBExceptionNotInitialized";
 		};

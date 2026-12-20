@@ -27,9 +27,9 @@ namespace TheWorld_MapManager
 	DBSQLLite::DBSQLLite(DBType _dbt, const char* _dataPath, bool consoelDebugMode) : DBInterface(_dbt, _dataPath, consoelDebugMode)
 	{
 		Json::Value root;
-		std::ifstream jsonFile(dataPath() + "\\Conf\\DBSQLLite.json");
+		std::ifstream jsonFile(tw_path_join(dataPath(), "Conf", "DBSQLLite.json"));
 		jsonFile >> root;
-		m_dbFilePath = dataPath() + "\\" + root["DBFilePath"].asString();
+		m_dbFilePath = tw_resolve_path(root["DBFilePath"].asString(), dataPath());
 
 		DBSQLLiteOps dbOps(dbFilePath());
 		dbOps.init();
@@ -90,7 +90,7 @@ namespace TheWorld_MapManager
 		m_dbOpsInternalTransaction.endTransaction(commit);
 	}
 
-	__int64 DBSQLLite::addWDAndVertices(WorldDefiner* pWD, vector<GridVertex>& vectGridVertices)
+	int64_t DBSQLLite::addWDAndVertices(WorldDefiner* pWD, vector<GridVertex>& vectGridVertices)
 	{
 		vector<sqlite3_int64> GridVertexRowId;
 		consoleDebugUtil _consoleDebugUtil(consoleDebugMode());
@@ -355,7 +355,7 @@ namespace TheWorld_MapManager
 		return WDRowID;
 	}
 
-	bool DBSQLLite::eraseWD(__int64 wd_rowid)
+	bool DBSQLLite::eraseWD(int64_t wd_rowid)
 	{
 		consoleDebugUtil _consoleDebugUtil(consoleDebugMode());
 
@@ -396,7 +396,7 @@ namespace TheWorld_MapManager
 
 		if (numDeleted == 1)
 		{
-			vector<__int64> GridVertexAffectedByWD;
+			vector<int64_t> GridVertexAffectedByWD;
 
 			/*
 			SELECTING vertices affected by deleted WD
@@ -497,7 +497,7 @@ namespace TheWorld_MapManager
 		return !(numDeleted == 0);
 	}
 
-	void DBSQLLite::updateAltitudeOfVertex(__int64 vertexRowid, float posY)
+	void DBSQLLite::updateAltitudeOfVertex(int64_t vertexRowid, float posY)
 	{
 		/*
 		* Initialize DB operations
@@ -540,7 +540,7 @@ namespace TheWorld_MapManager
 	void DBSQLLite::clearVerticesMarkedForUpdate(void)
 	{
 		// WARNING: in case of error / rollback iterated vertices are lost anycase
-		std::vector<__int64> iteratedModifiedVerticesMap = m_iteratedModifiedVerticesMap;
+		std::vector<int64_t> iteratedModifiedVerticesMap = m_iteratedModifiedVerticesMap;
 		m_iteratedModifiedVerticesMap.clear();
 
 		/*
@@ -586,7 +586,7 @@ namespace TheWorld_MapManager
 	}
 
 
-	void DBSQLLite::getVertex(__int64 vertexRowid, GridVertex& gridVertex, int level)
+	void DBSQLLite::getVertex(int64_t vertexRowid, GridVertex& gridVertex, int level)
 	{
 		DBSQLLiteOps dbOps(dbFilePath());
 		dbOps.init();
@@ -649,7 +649,7 @@ namespace TheWorld_MapManager
 			(float)sqlite3_column_double(dbOps.getStmt(), 2),	// Azimuth
 			gridVertex.level(),									// Level
 			(float)sqlite3_column_int(dbOps.getStmt(), 3),		// InitialAltitude
-			(__int64)sqlite3_column_int64(dbOps.getStmt(), 4),	// rowid
+			(int64_t)sqlite3_column_int64(dbOps.getStmt(), 4),	// rowid
 			sqlite3_column_type(dbOps.getStmt(), 5) == SQLITE_NULL ? 0 : (float)sqlite3_column_double(dbOps.getStmt(), 5),		// NormX
 			sqlite3_column_type(dbOps.getStmt(), 6) == SQLITE_NULL ? 0 : (float)sqlite3_column_double(dbOps.getStmt(), 6),		// NormY
 			sqlite3_column_type(dbOps.getStmt(), 7) == SQLITE_NULL ? 0 : (float)sqlite3_column_double(dbOps.getStmt(), 7),		// NormZ
@@ -730,7 +730,7 @@ namespace TheWorld_MapManager
 
 		while (rc == SQLITE_ROW)
 		{
-			//Sleep(0);
+			//tw_sleep_ms(0);
 			GridVertex gridVertex;
 			gridVertex.setInternalValues((float)sqlite3_column_double(dbOps.getStmt(), 0),	// PosX
 				(float)sqlite3_column_double(dbOps.getStmt(), 1),							// PosY
@@ -739,7 +739,7 @@ namespace TheWorld_MapManager
 				(float)sqlite3_column_double(dbOps.getStmt(), 4),							// Azimuth
 				sqlite3_column_int(dbOps.getStmt(), 5),										// Level
 				(float)sqlite3_column_int(dbOps.getStmt(), 6),								// InitialAltitude
-				(__int64)sqlite3_column_int64(dbOps.getStmt(), 7),							// rowid
+				(int64_t)sqlite3_column_int64(dbOps.getStmt(), 7),							// rowid
 				sqlite3_column_type(dbOps.getStmt(), 8) == SQLITE_NULL ? 0 : (float)sqlite3_column_double(dbOps.getStmt(), 8),		// NormX
 				sqlite3_column_type(dbOps.getStmt(), 9) == SQLITE_NULL ? 0 : (float)sqlite3_column_double(dbOps.getStmt(), 9),		// NormY
 				sqlite3_column_type(dbOps.getStmt(), 10) == SQLITE_NULL ? 0 : (float)sqlite3_column_double(dbOps.getStmt(), 10),	// NormZ
@@ -766,7 +766,7 @@ namespace TheWorld_MapManager
 		dbOps.finalizeStmt();
 	}
 
-	bool DBSQLLite::getWD(__int64 wdRowid, WorldDefiner& wd)
+	bool DBSQLLite::getWD(int64_t wdRowid, WorldDefiner& wd)
 	{
 		DBSQLLiteOps dbOps(dbFilePath());
 		dbOps.init();
@@ -814,7 +814,7 @@ namespace TheWorld_MapManager
 			throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to read WorldDefiner!", sqlite3_errmsg(dbOps.getConn()), rc));
 		if (rc == SQLITE_ROW)
 		{
-			__int64 WDRowId = sqlite3_column_int64(dbOps.getStmt(), 0);
+			int64_t WDRowId = sqlite3_column_int64(dbOps.getStmt(), 0);
 			bool bFound = getWD(WDRowId, wd);
 			if (!bFound)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to read WorldDefiner!", sqlite3_errmsg(dbOps.getConn()), rc));
@@ -827,7 +827,7 @@ namespace TheWorld_MapManager
 			return false;
 	}
 	
-	void DBSQLLite::getWDRowIdForVertex(__int64 vertexRowid, vector<__int64>& vectWDRowId)
+	void DBSQLLite::getWDRowIdForVertex(int64_t vertexRowid, vector<int64_t>& vectWDRowId)
 	{
 		DBSQLLiteOps dbOps(dbFilePath());
 		dbOps.init();
@@ -880,7 +880,7 @@ namespace TheWorld_MapManager
 			sqlite3_int64 VertexRowId = sqlite3_column_int64(m_dbOpsIterationModifiedVertices.getStmt(), 0);
 			getVertex(VertexRowId, gridVertex);
 			
-			vector<sqlite3_int64> vectWDRowId;
+			vector<int64_t> vectWDRowId;
 			getWDRowIdForVertex(VertexRowId, vectWDRowId);
 			int numAffectingWDRowid = (int)vectWDRowId.size();
 			for (int idx = 0; idx < numAffectingWDRowid; idx++)
@@ -922,7 +922,7 @@ namespace TheWorld_MapManager
 			sqlite3_int64 VertexRowId = sqlite3_column_int64(m_dbOpsIterationModifiedVertices.getStmt(), 0);
 			getVertex(VertexRowId, gridVertex);
 
-			vector<sqlite3_int64> vectWDRowId;
+			vector<int64_t> vectWDRowId;
 			getWDRowIdForVertex(VertexRowId, vectWDRowId);
 			int numAffectingWDRowid = (int)vectWDRowId.size();
 			for (int idx = 0; idx < numAffectingWDRowid; idx++)
@@ -1955,10 +1955,10 @@ namespace TheWorld_MapManager
 			terrainEdit.terrainType = (enum TheWorld_Utils::TerrainEdit::TerrainType)sqlite3_column_int(dbOps.getStmt(), 0);
 			terrainEdit.minHeight = (float)sqlite3_column_double(dbOps.getStmt(), 1);
 			terrainEdit.maxHeight = (float)sqlite3_column_double(dbOps.getStmt(), 2);
-			strcpy_s(terrainEdit.extraValues.lowElevationTexName_r, sizeof(terrainEdit.extraValues.lowElevationTexName_r), (const char*)sqlite3_column_text(dbOps.getStmt(), 3));
-			strcpy_s(terrainEdit.extraValues.highElevationTexName_g, sizeof(terrainEdit.extraValues.highElevationTexName_g), (const char*)sqlite3_column_text(dbOps.getStmt(), 4));
-			strcpy_s(terrainEdit.extraValues.dirtTexName_b, sizeof(terrainEdit.extraValues.dirtTexName_b), (const char*)sqlite3_column_text(dbOps.getStmt(), 5));
-			strcpy_s(terrainEdit.extraValues.rocksTexName_a, sizeof(terrainEdit.extraValues.rocksTexName_a), (const char*)sqlite3_column_text(dbOps.getStmt(), 6));
+			tw_strcpy_s(terrainEdit.extraValues.lowElevationTexName_r, sizeof(terrainEdit.extraValues.lowElevationTexName_r), (const char*)sqlite3_column_text(dbOps.getStmt(), 3));
+			tw_strcpy_s(terrainEdit.extraValues.highElevationTexName_g, sizeof(terrainEdit.extraValues.highElevationTexName_g), (const char*)sqlite3_column_text(dbOps.getStmt(), 4));
+			tw_strcpy_s(terrainEdit.extraValues.dirtTexName_b, sizeof(terrainEdit.extraValues.dirtTexName_b), (const char*)sqlite3_column_text(dbOps.getStmt(), 5));
+			tw_strcpy_s(terrainEdit.extraValues.rocksTexName_a, sizeof(terrainEdit.extraValues.rocksTexName_a), (const char*)sqlite3_column_text(dbOps.getStmt(), 6));
 			//terrainEdit.splatmapNeedRegen(false);
 			//terrainEdit.colormapNeedRegen(false);
 			terrainEdit.globalmapNeedRegen(false);

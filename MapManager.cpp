@@ -11,7 +11,6 @@
 #include <thread>
 #include <filesystem>
 
-#include <Rpc.h>
 
 //#include "GDN_TheWorld_Viewer.h"
 #include "Utils.h"
@@ -77,7 +76,14 @@ namespace TheWorld_MapManager
 	{
 		std::string cacheDir = m_mapManager->getCacheDir();
 		std::string mapName = m_mapManager->getMapName();
-		std::string textureDir = std::string(cacheDir) + "\\" + "Cache\\maps\\" + mapName + "\\" + "ST-" + std::to_string(gridStepInWU) + "_SZ-" + std::to_string(numVerticesPerSize) + "\\L-" + std::to_string(level) + "\\MapRects";
+		std::string textureDir = tw_path_join(
+			cacheDir,
+			"Cache",
+			"maps",
+			mapName,
+			"ST-" + std::to_string(gridStepInWU) + "_SZ-" + std::to_string(numVerticesPerSize),
+			"L-" + std::to_string(level),
+			"MapRects");
 
 		if (createDir and !fs::exists(textureDir))
 			fs::create_directories(textureDir);
@@ -87,7 +93,7 @@ namespace TheWorld_MapManager
 
 	std::string MapManager::MapTextureRect::getTextureRectPath(float gridStepInWU, size_t numVerticesPerSize, size_t level, bool createDir)
 	{
-		std::string texturePath = getTextureRectDirPath(m_gridStepInWU, m_numVerticesPerSize, m_mapTextureRectPos.getLevel(), createDir) + "\\" + m_mapTextureRectPos.getName();
+		std::string texturePath = tw_path_join(getTextureRectDirPath(m_gridStepInWU, m_numVerticesPerSize, m_mapTextureRectPos.getLevel(), createDir), m_mapTextureRectPos.getName());
 		return texturePath;
 	}
 
@@ -114,7 +120,7 @@ namespace TheWorld_MapManager
 		if (not fileExist or uploadTextureTime > utcTextureLastWriteTime)
 		{
 			FILE* outFile = nullptr;
-			errno_t err = fopen_s(&outFile, texturePath.c_str(), "wb");
+			int err = tw_fopen_s(&outFile, texturePath.c_str(), "wb");
 			if (err == 0)
 			{
 				if (fwrite(imageBuffer.ptr(), imageBuffer.size(), 1, outFile) == 1)
@@ -144,7 +150,7 @@ namespace TheWorld_MapManager
 
 		// read image buffer
 		FILE* inFile = nullptr;
-		errno_t err = fopen_s(&inFile, texturePath.c_str(), "rb");
+		int err = tw_fopen_s(&inFile, texturePath.c_str(), "rb");
 		if (err == 0)
 		{
 			if (fread(imageBuffer.ptr(), fileSize, 1, inFile) == 1)
@@ -172,18 +178,30 @@ namespace TheWorld_MapManager
 	{
 		string sModulePath = getModuleLoadPath();
 
-		string configFilePath = sModulePath;
-		if (configFileName == nullptr)
-			configFilePath += "\\TheWorld_MapManager.json";
-		else
-			configFilePath += string("\\") + configFileName;
+		string configFilePath = configFileName == nullptr
+			? tw_path_join(sModulePath, "TheWorld_MapManager.json")
+			: tw_path_join(sModulePath, configFileName);
 
 		std::ifstream jsonFile(configFilePath);
 		if (jsonFile.fail() || !jsonFile.is_open())
 			throw(MapManagerException(__FUNCTION__, "Could not open json conf file for reading", configFilePath.c_str()));
 		Json::Value root;
 		jsonFile >> root;
-		m_dataPath = root["DataPath"].asString();
+
+		// Select the platform-specific data path, falling back to the legacy DataPath key.
+#if defined(_WIN32)
+		const char* dataPathKey = "DataPathWin";
+#else
+		const char* dataPathKey = "DataPathLinux";
+#endif
+		std::string rawDataPath;
+		if (root.isMember(dataPathKey))
+			rawDataPath = root[dataPathKey].asString();
+		else if (root.isMember("DataPath"))
+			rawDataPath = root["DataPath"].asString();
+		if (rawDataPath.empty())
+			throw(MapManagerException(__FUNCTION__, "Missing DataPath configuration", configFilePath.c_str()));
+		m_dataPath = tw_resolve_path(rawDataPath, sModulePath);
 
 		my_assert(s_dbt == DBInterface::DBType::Json);
 		m_DBInterface = DBFactory::getDB(s_dbt, m_dataPath.c_str());
@@ -272,7 +290,7 @@ namespace TheWorld_MapManager
 		{
 			string _logPath;
 			if (logPath == nullptr)
-				_logPath = sModulePath += "\\TheWorld_MapManager_Log.txt";
+				_logPath = tw_path_join(sModulePath, "TheWorld_MapManager_Log.txt");
 			else
 				_logPath = logPath;
 			MapManagerUtils::staticInit(_logPath.c_str(), sev);
@@ -315,14 +333,14 @@ namespace TheWorld_MapManager
 	std::string MapManager::getGroundJson(std::chrono::system_clock::time_point& groundJsonUtc)
 	{
 		std::string cacheDir = getCacheDir();
-		std::string groundJsonFilePath = cacheDir + "\\" + "DBJson\\maps\\" + getMapName() + "\\ground.json";
-		
+		std::string groundJsonFilePath = tw_path_join(cacheDir, "DBJson", "maps", getMapName(), "ground.json");
+
 		if (!fs::exists(groundJsonFilePath))
 		{
 			// Creating default ground.json file
-			std::string groundJsonDirPath = cacheDir + "\\" + "DBJson\\maps\\" + getMapName();
-			if (!fs::exists(groundJsonFilePath))
-				fs::create_directory(groundJsonDirPath);
+			std::string groundJsonDirPath = tw_path_join(cacheDir, "DBJson", "maps", getMapName());
+			if (!fs::exists(groundJsonDirPath))
+				fs::create_directories(groundJsonDirPath);
 
 			std::ofstream ofs(groundJsonFilePath);
 			ofs << defaultGroudJsonContent;
@@ -357,7 +375,7 @@ namespace TheWorld_MapManager
 		return buffer.str();
 	}
 
-	__int64 MapManager::addWD(WorldDefiner& WD)
+	int64_t MapManager::addWD(WorldDefiner& WD)
 	{
 		consoleDebugUtil _consoleDebugUtil(consoleDebugMode());
 		TimerMsMapManager clock(true, consoleDebugMode());
@@ -409,7 +427,7 @@ namespace TheWorld_MapManager
 		if (consoleDebugMode()) _consoleDebugUtil.printVariablePartOfLine(numVertices);
 
 		// Adding / updating WD to DB : this action will add / update all affected point
-		__int64 rowid = m_DBInterface->addWDAndVertices(&WD, v);
+		int64_t rowid = m_DBInterface->addWDAndVertices(&WD, v);
 
 		if (instrumented()) clock.printDuration(__FUNCTION__);
 
@@ -580,7 +598,7 @@ namespace TheWorld_MapManager
 		}
 	}
 
-	bool MapManager::eraseWD(__int64 wdRowid)
+	bool MapManager::eraseWD(int64_t wdRowid)
 	{
 		consoleDebugUtil _consoleDebugUtil(consoleDebugMode());
 		TimerMsMapManager clock(true, consoleDebugMode());
@@ -2045,7 +2063,7 @@ namespace TheWorld_MapManager
 			s_mapInitMap[numVerticesPerSize][level]->m_procGen.m_proceduralProcessingInProgress = false;
 			while (s_mapInitMap[numVerticesPerSize][level]->m_needingClientWorkQuadrants.size() > 0)
 			{
-				Sleep(10);
+				tw_sleep_ms(10);
 			}
 			
 			bool done = safeResetUploadedMapQuadrantsOverride(lastUploadTime, (int)numVerticesPerSize, level);
@@ -2066,7 +2084,7 @@ namespace TheWorld_MapManager
 					if (elapsedWaiting > WAIT_TIME_BEFORE_NEW_SCAN or uploadedMapQuadrantsOverride())
 						break;
 
-					Sleep(50);
+					tw_sleep_ms(50);
 				}
 			}
 			else
@@ -2701,7 +2719,7 @@ namespace TheWorld_MapManager
 							break;
 						}
 						else
-							Sleep(1);
+							tw_sleep_ms(1);
 					}
 				}
 
@@ -2735,7 +2753,7 @@ namespace TheWorld_MapManager
 						break;
 					}
 					else
-						Sleep(1);
+						tw_sleep_ms(1);
 				}
 			}
 
@@ -2748,7 +2766,7 @@ namespace TheWorld_MapManager
 			// Wait for client to complete its work on quadrants (splatmap/globalmap generation) before clearing Work Cache
 			while (s_mapInitMap[numVerticesPerSize][level]->m_needingClientWorkQuadrants.size() > 0 || s_mapInitMap[numVerticesPerSize][level]->m_alignCacheAndDbThreadRequiredExit)
 			{
-				Sleep(10);
+				tw_sleep_ms(10);
 			}
 
 			//
@@ -3152,7 +3170,7 @@ namespace TheWorld_MapManager
 		vector<DBInterface::GridVertex>::iterator itMesh = mesh.begin();
 		for (;;)
 		{
-			//Sleep(0);
+			//tw_sleep_ms(0);
 			if (itMesh == mesh.end())
 				break;
 
@@ -3281,8 +3299,9 @@ namespace TheWorld_MapManager
 		ofstream outFile;
 		if (writeReport)
 		{
-			fileName = filePath.substr(filePath.find_last_of("\\") + 1, (filePath.find_last_of(".") - filePath.find_last_of("\\") - 1));
-			outfilePath = filePath.substr(0, filePath.find_last_of("\\") + 1) + "LoadGISMap_" + fileName + ".txt";
+			const fs::path inputPath(filePath);
+			fileName = inputPath.stem().string();
+			outfilePath = tw_path_join(inputPath.parent_path().string(), "LoadGISMap_" + fileName + ".txt");
 			outFile.open(outfilePath);
 		}
 
@@ -3513,7 +3532,7 @@ namespace TheWorld_MapManager
 
 		if (writeReport) outFile.close();
 
-		__int64 rowid = m_DBInterface->addWDAndVertices(NULL, vectGridVertices);
+		int64_t rowid = m_DBInterface->addWDAndVertices(NULL, vectGridVertices);
 
 		
 		if (instrumented()) clock.printDuration(__FUNCTION__);
@@ -3689,6 +3708,8 @@ namespace TheWorld_MapManager
 	}
 }
 
+namespace TheWorld_MapManager
+{
 void LoadGISMap_pushPointsAffectingPointMap(TheWorld_MapManager::_GISPointsAffectingGridPoints& map, TheWorld_MapManager::GISPoint& point, int idxPoint)
 {
 	TheWorld_MapManager::_GISPointsAffectingGridPoints::iterator itPointsAffectingPointMap = map.find(idxPoint);
@@ -3764,4 +3785,4 @@ double LoadGISMap_getAltitude(TheWorld_MapManager::GISPoint& GISP, TheWorld_MapM
 	else
 		return GISPointAltidues[GISP][0];
 }
-
+}

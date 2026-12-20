@@ -187,7 +187,7 @@ namespace TheWorld_MapManager
 					return false;
 			}
 
-			void setInternalValues(float posX, float altitude, float posZ, float radius, float azimuth, int level, float initialAltitude, __int64 rowid,
+			void setInternalValues(float posX, float altitude, float posZ, float radius, float azimuth, int level, float initialAltitude, int64_t rowid,
 				float normX = 0, float normY = 0, float normZ = 0, int colorR = -1, int colorG = -1, int colorB = -1, int colorA = -1,
 				int lowElevationTexAmount = -1, int highElevationTexAmount = -1, int dirtTexAmount = -1, int rocksTexAmount = -1,
 				int globalMapR = -1, int globalMapG = -1, int globalMapB = -1)
@@ -244,7 +244,7 @@ namespace TheWorld_MapManager
 			{
 				return m_initialAltitude; 
 			}
-			__int64 rowid(void) const 
+			int64_t rowid(void) const
 			{
 				return m_rowid; 
 			}
@@ -313,7 +313,7 @@ namespace TheWorld_MapManager
 			float m_azimuth;
 			int m_level;
 			float m_initialAltitude;
-			__int64 m_rowid;
+			int64_t m_rowid;
 			float m_normX;
 			float m_normY;
 			float m_normZ;
@@ -338,17 +338,17 @@ namespace TheWorld_MapManager
 		virtual std::string readParam(std::string paranName) = 0;
 		virtual void beginTransaction(void) = 0;
 		virtual void endTransaction(bool commit = true) = 0;
-		virtual __int64 addWDAndVertices(WorldDefiner* pWD, std::vector<GridVertex>& vectGridVertices) = 0;
-		virtual bool eraseWD(__int64 wdRowid) = 0;
-		virtual void updateAltitudeOfVertex(__int64 vertexRowid, float altitude) = 0;
+		virtual int64_t addWDAndVertices(WorldDefiner* pWD, std::vector<GridVertex>& vectGridVertices) = 0;
+		virtual bool eraseWD(int64_t wdRowid) = 0;
+		virtual void updateAltitudeOfVertex(int64_t vertexRowid, float altitude) = 0;
 		virtual void clearVerticesMarkedForUpdate(void) = 0;
-		virtual void getVertex(__int64 vertexRowid, GridVertex& gridVertex, int level) = 0;
+		virtual void getVertex(int64_t vertexRowid, GridVertex& gridVertex, int level) = 0;
 		virtual void getVertex(GridVertex& gridVertex) = 0;
 		virtual void getVertices(float minX, float maxX, float minZ, float maxZ, std::vector<GridVertex>& vectGridVertices, int level) = 0;
 		virtual size_t eraseVertices(float minX, float maxX, float minZ, float maxZ, int level) = 0;
 		virtual bool getWD(float posX, float posZ, int level, WDType type, WorldDefiner& WD) = 0;
-		virtual bool getWD(__int64 wdRowid, WorldDefiner& WD) = 0;
-		virtual void getWDRowIdForVertex(__int64 vertexRowid, std::vector<__int64>& vectWDRowId) = 0;
+		virtual bool getWD(int64_t wdRowid, WorldDefiner& WD) = 0;
+		virtual void getWDRowIdForVertex(int64_t vertexRowid, std::vector<int64_t>& vectWDRowId) = 0;
 		virtual bool getFirstModfiedVertex(GridVertex& gridVertex, std::vector<WorldDefiner>& vectWD) = 0;
 		virtual bool getNextModfiedVertex(GridVertex& gridVertex, std::vector<WorldDefiner>& vectWD) = 0;
 		virtual std::string getQuadrantHash(float gridStep, size_t vertexPerSize, size_t level, float posX, float posZ, enum class DBInterface::QuadrantStatus& status, enum class QuadrantVertexStoreType& vertexStoreType) = 0;

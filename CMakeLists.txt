@@ -2,8 +2,12 @@ cmake_minimum_required(VERSION 3.21)
 
 project(TheWorld_MapManager LANGUAGES C CXX)
 
-if(NOT WIN32 OR NOT MSVC)
-	message(FATAL_ERROR "TheWorld_MapManager CMake build requires Windows and MSVC.")
+if(NOT WIN32 AND NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+	message(FATAL_ERROR "TheWorld_MapManager CMake build supports Windows and Linux.")
+endif()
+
+if(WIN32 AND NOT MSVC)
+	message(FATAL_ERROR "TheWorld_MapManager requires MSVC on Windows.")
 endif()
 
 if(NOT DEFINED THEWORLD_EXTERNAL_ROOT)
@@ -13,7 +17,11 @@ if(NOT DEFINED THEWORLD_LIB_DIR)
 	set(THEWORLD_LIB_DIR "${THEWORLD_EXTERNAL_ROOT}/TheWorld_GDN_Viewer/x64")
 endif()
 set(THEWORLD_PROJ_LIB_DIR "${THEWORLD_EXTERNAL_ROOT}/PROJ/Bin/lib" CACHE PATH
-	"Directory containing the prebuilt PROJ import libraries")
+	"Directory containing the prebuilt PROJ libraries")
+
+if(NOT WIN32)
+	find_package(Threads REQUIRED)
+endif()
 
 set(_include_dirs
 	"${PROJECT_SOURCE_DIR}"
@@ -71,15 +79,24 @@ target_include_directories(TheWorld_MapManager PRIVATE ${_include_dirs})
 target_compile_features(TheWorld_MapManager PRIVATE c_std_11 cxx_std_20)
 target_compile_definitions(TheWorld_MapManager PRIVATE
 	THEWORLDMAPMANAGER_EXPORTS
-	_WINDOWS
-	_USRDLL
-	UNICODE
-	_UNICODE
-	_CRT_SECURE_NO_WARNINGS
 	"$<$<CONFIG:Debug>:_DEBUG>"
 	"$<$<CONFIG:Release>:NDEBUG>"
 )
-target_compile_options(TheWorld_MapManager PRIVATE /W3 /sdl /permissive- /Zc:__cplusplus)
+if(WIN32)
+	target_compile_definitions(TheWorld_MapManager PRIVATE
+		_WINDOWS
+		_USRDLL
+		UNICODE
+		_UNICODE
+		_CRT_SECURE_NO_WARNINGS
+	)
+endif()
+
+if(MSVC)
+	target_compile_options(TheWorld_MapManager PRIVATE /W3 /sdl /permissive- /Zc:__cplusplus)
+else()
+	target_compile_options(TheWorld_MapManager PRIVATE -Wno-unknown-pragmas)
+endif()
 
 if(TARGET TheWorld_Utils)
 	set(_utils_link TheWorld_Utils)
@@ -96,8 +113,12 @@ else()
 		"$<$<CONFIG:Release>:${THEWORLD_LIB_DIR}/lib_json.lib>")
 endif()
 
+if(WIN32)
+	target_link_libraries(TheWorld_MapManager PRIVATE Rpcrt4)
+else()
+	target_link_libraries(TheWorld_MapManager PRIVATE Threads::Threads ${CMAKE_DL_LIBS})
+endif()
 target_link_libraries(TheWorld_MapManager PRIVATE
-	Rpcrt4
 	${_utils_link}
 	${_json_link}
 	${_proj_link}
@@ -105,10 +126,21 @@ target_link_libraries(TheWorld_MapManager PRIVATE
 
 set_target_properties(TheWorld_MapManager PROPERTIES
 	CXX_EXTENSIONS OFF
-	MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
 	PREFIX ""
-	OUTPUT_NAME_DEBUG "TheWorld_MapManager_d"
-	OUTPUT_NAME_RELEASE "TheWorld_MapManager"
+	OUTPUT_NAME "TheWorld_MapManager"
+	DEBUG_POSTFIX "_d"
 	RUNTIME_OUTPUT_DIRECTORY "${THEWORLD_LIB_DIR}/$<0:>"
+	LIBRARY_OUTPUT_DIRECTORY "${THEWORLD_LIB_DIR}/$<0:>"
 	ARCHIVE_OUTPUT_DIRECTORY "${THEWORLD_LIB_DIR}/$<0:>"
 )
+if(MSVC)
+	set_target_properties(TheWorld_MapManager PROPERTIES
+		MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
+	)
+endif()
+if(UNIX AND NOT APPLE)
+	set_target_properties(TheWorld_MapManager PROPERTIES
+		BUILD_RPATH "$ORIGIN"
+		INSTALL_RPATH "$ORIGIN"
+	)
+endif()

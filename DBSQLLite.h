@@ -329,7 +329,7 @@ namespace TheWorld_MapManager
 						throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB Begin Transaction failed! SQLITE_BUSY after timeout", sqlite3_errmsg(getConn()), rc));
 					}
 					else
-						Sleep(SLEEP_TIME_ON_DB_BUSY);
+						tw_sleep_ms(SLEEP_TIME_ON_DB_BUSY);
 				}
 			}
 
@@ -364,7 +364,7 @@ namespace TheWorld_MapManager
 					rc = sqlite3_step(m_stmt);		//executing the statement
 					releaseLock();
 					if (rc == SQLITE_BUSY)
-						Sleep(SLEEP_TIME_ON_DB_BUSY);
+						tw_sleep_ms(SLEEP_TIME_ON_DB_BUSY);
 					numRetry++;
 				}
 				if (rc != SQLITE_DONE)
@@ -392,7 +392,7 @@ namespace TheWorld_MapManager
 					rc = sqlite3_step(m_stmt);		//executing the statement
 					releaseLock();
 					if (rc == SQLITE_BUSY)
-						Sleep(SLEEP_TIME_ON_DB_BUSY);
+						tw_sleep_ms(SLEEP_TIME_ON_DB_BUSY);
 					numRetry++;
 				}
 				if (rc != SQLITE_DONE)
@@ -453,7 +453,7 @@ namespace TheWorld_MapManager
 				releaseLock();
 				if (rc == SQLITE_BUSY)
 				{
-					Sleep(SLEEP_TIME_ON_DB_BUSY);
+					tw_sleep_ms(SLEEP_TIME_ON_DB_BUSY);
 				}
 				numRetry++;
 			}
@@ -488,7 +488,7 @@ namespace TheWorld_MapManager
 					rc = sqlite3_finalize(stmt);
 				releaseLock();
 				if (rc == SQLITE_BUSY)
-					Sleep(SLEEP_TIME_ON_DB_BUSY);
+					tw_sleep_ms(SLEEP_TIME_ON_DB_BUSY);
 				numRetry++;
 			}
 			if (rc != SQLITE_OK)
@@ -543,7 +543,7 @@ namespace TheWorld_MapManager
 					rc = sqlite3_step(stmt);
 				releaseLock();
 				if (rc == SQLITE_BUSY)
-					Sleep(SLEEP_TIME_ON_DB_BUSY);
+					tw_sleep_ms(SLEEP_TIME_ON_DB_BUSY);
 				numRetry++;
 			}
 			if (rc == SQLITE_BUSY)
@@ -652,17 +652,17 @@ namespace TheWorld_MapManager
 		virtual std::string readParam(std::string paranName);
 		virtual void beginTransaction(void);
 		virtual void endTransaction(bool commit = true);
-		virtual __int64 addWDAndVertices(WorldDefiner* pWD, std::vector<GridVertex>& vectGridVertices);
-		virtual bool eraseWD(__int64 wdRowid);
-		virtual void updateAltitudeOfVertex(__int64 vertexRowid, float altitude);
+		virtual int64_t addWDAndVertices(WorldDefiner* pWD, std::vector<GridVertex>& vectGridVertices);
+		virtual bool eraseWD(int64_t wdRowid);
+		virtual void updateAltitudeOfVertex(int64_t vertexRowid, float altitude);
 		virtual void clearVerticesMarkedForUpdate(void);
-		virtual void getVertex(__int64 vertexRowid, GridVertex& gridVertex, int level = 0);
+		virtual void getVertex(int64_t vertexRowid, GridVertex& gridVertex, int level = 0);
 		virtual void getVertex(GridVertex& gridVertex);
 		virtual void getVertices(float minX, float maxX, float minZ, float maxZ, std::vector<GridVertex>& vectGridVertices, int level = 0);
 		virtual size_t eraseVertices(float minX, float maxX, float minZ, float maxZ, int level = 0);
 		virtual bool getWD(float posX, float posZ, int level, WDType type, WorldDefiner& WD);
-		virtual bool getWD(__int64 wdRowid, WorldDefiner& WD);
-		virtual void getWDRowIdForVertex(__int64 vertexRowid, std::vector<__int64>& vectWDRowId);
+		virtual bool getWD(int64_t wdRowid, WorldDefiner& WD);
+		virtual void getWDRowIdForVertex(int64_t vertexRowid, std::vector<int64_t>& vectWDRowId);
 		virtual bool getFirstModfiedVertex(GridVertex& gridVertex, std::vector<WorldDefiner>& vectWD);
 		virtual bool getNextModfiedVertex(GridVertex& gridVertex, std::vector<WorldDefiner>& vectWD);
 		virtual std::string getQuadrantHash(float gridStep, size_t vertexPerSize, size_t level, float posX, float posZ, enum class DBInterface::QuadrantStatus& status, enum class QuadrantVertexStoreType& vertexStoreType);
@@ -685,7 +685,7 @@ namespace TheWorld_MapManager
 	private:
 		std::string m_dbFilePath;
 		DBSQLLiteOps m_dbOpsIterationModifiedVertices;
-		std::vector<__int64> m_iteratedModifiedVerticesMap;
+		std::vector<int64_t> m_iteratedModifiedVerticesMap;
 		DBSQLLiteOps m_dbOpsInternalTransaction;
 
 		static std::recursive_mutex m_exclusiveDBAccessMutex;

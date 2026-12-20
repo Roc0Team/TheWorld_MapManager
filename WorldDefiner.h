@@ -1,4 +1,7 @@
 #pragma once
+
+#include <cstdint>
+#include "Portability.h"
 namespace TheWorld_MapManager
 {
 	enum class WDType
@@ -17,59 +20,59 @@ namespace TheWorld_MapManager
 	class WorldDefiner
 	{
 	public:
-		_declspec(dllexport) WorldDefiner();
+		THEWORLD_API WorldDefiner();
 		//WorldDefiner(const WorldDefiner& wd)
 		//{
 		//	*this = wd;
 		//}
 
-		_declspec(dllexport) WorldDefiner(float posX, float posZ, enum class WDType type, enum class WDFunctionType functionType, float strength, float AOE, int level = 0, void* fp = nullptr);
-		_declspec(dllexport) ~WorldDefiner();
+		THEWORLD_API WorldDefiner(float posX, float posZ, enum class WDType type, enum class WDFunctionType functionType, float strength, float AOE, int level = 0, void* fp = nullptr);
+		THEWORLD_API ~WorldDefiner();
 
-		_declspec(dllexport) void setInternalValues(float posX, float posZ, int level, enum class WDType type, float radius, float azimuth, float azimuthDegree, float strength, float AOE, enum class WDFunctionType functionType, __int64 rowid, void* fp = nullptr);
+		THEWORLD_API void setInternalValues(float posX, float posZ, int level, enum class WDType type, float radius, float azimuth, float azimuthDegree, float strength, float AOE, enum class WDFunctionType functionType, int64_t rowid, void* fp = nullptr);
 
-		_declspec(dllexport) float getPosX(void) const
+		THEWORLD_API float getPosX(void) const
 		{
 			return m_posX;
 		};
-		_declspec(dllexport) float getPosZ(void) const
+		THEWORLD_API float getPosZ(void) const
 		{
 			return m_posZ; 
 		};
-		_declspec(dllexport) enum class WDType getType(void) const
+		THEWORLD_API enum class WDType getType(void) const
 		{
 			return m_type; 
 		};
-		_declspec(dllexport) float getStrength(void) const
+		THEWORLD_API float getStrength(void) const
 		{
 			return m_strength; 
 		};
-		_declspec(dllexport) float getAOE(void) const
+		THEWORLD_API float getAOE(void) const
 		{
 			return m_AOE; 
 		};
-		_declspec(dllexport) int getLevel(void) const
+		THEWORLD_API int getLevel(void) const
 		{
 			return m_level; 
 		};
-		_declspec(dllexport) float getRadius(void) const
+		THEWORLD_API float getRadius(void) const
 		{
 			return m_radius; 
 		};
-		_declspec(dllexport) float getAzimuth(void) const
+		THEWORLD_API float getAzimuth(void) const
 		{
 			return m_azimuth; 
 		};
-		_declspec(dllexport) float getAzimuthDegree(void) const
+		THEWORLD_API float getAzimuthDegree(void) const
 		{
 			return m_azimuthDegree; 
 		};
-		_declspec(dllexport) enum class WDFunctionType getFunctionType(void) const
+		THEWORLD_API enum class WDFunctionType getFunctionType(void) const
 		{
 			return m_functionType; 
 		};
 
-		_declspec(dllexport) __int64 getRowid(void) const
+		THEWORLD_API int64_t getRowid(void) const
 		{
 			return m_rowid; 
 		};
@@ -117,7 +120,7 @@ namespace TheWorld_MapManager
 		float m_azimuth;
 		float m_azimuthDegree;
 		enum class WDFunctionType m_functionType;
-		__int64 m_rowid;
+		int64_t m_rowid;
 	};
 }
 

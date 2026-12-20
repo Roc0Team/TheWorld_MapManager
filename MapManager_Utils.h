@@ -8,7 +8,7 @@
 #include <mutex>
 #include <queue>
 
-#include "gsl\assert"
+#include "gsl/assert"
 #include <plog/Log.h>
 
 namespace TheWorld_MapManager
@@ -90,12 +90,15 @@ namespace TheWorld_MapManager
 	public:
 		consoleDebugUtil(bool debugMode)
 		{
+#if defined(_WIN32)
 			m_console = GetStdHandle(STD_OUTPUT_HANDLE);
 			m_startCursorPosition = { 0, 0 };
 			m_cursorPosition = { 0, 0 };
+#endif
 			m_debugMode = debugMode;
 		}
 
+#if defined(_WIN32)
 		void printFixedPartOfLine(const char*classname, const char *functionname, const char* m, consoleDebugUtil*pPreviousPos = NULL)
 		{
 			if (!m_debugMode)
@@ -106,7 +109,7 @@ namespace TheWorld_MapManager
 				SetConsoleCursorPosition(m_console, pPreviousPos->getStartPosition());
 				printNewLine();
 			}
-			
+
 			CONSOLE_SCREEN_BUFFER_INFO cbsi;
 			GetConsoleScreenBufferInfo(m_console, &cbsi);
 			m_startCursorPosition = cbsi.dwCursorPosition;
@@ -150,6 +153,39 @@ namespace TheWorld_MapManager
 		void* m_console;
 		COORD m_startCursorPosition;
 		COORD m_cursorPosition;
+#else
+		void printFixedPartOfLine(const char*classname, const char *functionname, const char* m, consoleDebugUtil*pPreviousPos = NULL)
+		{
+			if (!m_debugMode)
+				return;
+			if (pPreviousPos)
+				printNewLine();
+			std::cout << functionname << " - " << m;
+		}
+
+		void printVariablePartOfLine(const char* m)
+		{
+			if (!m_debugMode)
+				return;
+			std::cout << m << "\n";
+		}
+
+		void printVariablePartOfLine(int i)
+		{
+			if (!m_debugMode)
+				return;
+			std::cout << i << "\n";
+		}
+
+		void printNewLine(void) const
+		{
+			if (!m_debugMode)
+				return;
+			std::cout << "\n";
+		}
+
+	private:
+#endif
 		bool m_debugMode;
 	};
 

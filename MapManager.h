@@ -7,7 +7,7 @@
 #include "MapManagerException.h"
 #include "MapManager_Utils.h"
 #include <plog/Log.h>
-#include <..\TheWorld_GDN_Viewer\TheWorld_GDN_Viewer\Viewer_Utils.h>
+#include "../TheWorld_GDN_Viewer/TheWorld_GDN_Viewer/Viewer_Utils.h"
 #include "Utils.h"
 
 #include <map>
@@ -283,10 +283,10 @@ namespace TheWorld_MapManager
 		typedef std::map<int, InitMap*> MapInitMapPerLevel;
 		typedef std::map<size_t, MapInitMapPerLevel> MapInitMap;
 
-		_declspec(dllexport) MapManager(/*const char* logPath = NULL, plog::Severity sev = plog::Severity::none, plog::IAppender* appender = nullptr,*/ char* configFileName = nullptr, bool multiThreadEnvironment = false);
-		_declspec(dllexport) ~MapManager();
-		_declspec(dllexport) static void staticInit(const char* logPath, plog::Severity sev, plog::IAppender* appender = nullptr, bool multiThreadEnvironment = true/* every thread is provided with its own DB connection associated to the thread::id*/);
-		_declspec(dllexport) static void staticDeinit(void);
+		THEWORLD_API MapManager(/*const char* logPath = NULL, plog::Severity sev = plog::Severity::none, plog::IAppender* appender = nullptr,*/ char* configFileName = nullptr, bool multiThreadEnvironment = false);
+		THEWORLD_API ~MapManager();
+		THEWORLD_API static void staticInit(const char* logPath, plog::Severity sev, plog::IAppender* appender = nullptr, bool multiThreadEnvironment = true/* every thread is provided with its own DB connection associated to the thread::id*/);
+		THEWORLD_API static void staticDeinit(void);
 		virtual const char* classname() 
 		{
 			return "MapManager"; 
@@ -296,7 +296,7 @@ namespace TheWorld_MapManager
 		{
 			m_instrumented = b; 
 		};
-		_declspec(dllexport) static void setLogMaxSeverity(plog::Severity sev);
+		THEWORLD_API static void setLogMaxSeverity(plog::Severity sev);
 		void consoleDebugMode(bool b)
 		{
 			m_consoleDebugMode = b;
@@ -312,51 +312,51 @@ namespace TheWorld_MapManager
 			return m_instrumented; 
 		};
 
-		_declspec(dllexport) __int64 addWD(WorldDefiner& WD);
-		_declspec(dllexport) bool eraseWD(WorldDefiner& WD);
-		_declspec(dllexport) bool eraseWD(float posX, float posZ, int level, WDType type);
-		_declspec(dllexport) bool eraseWD(__int64 wdRowid);
-		_declspec(dllexport) int getNumVertexMarkedForUpdate(void);
-		_declspec(dllexport) void LoadGISMap(const char* fileInput, bool writeReport, float metersInWU = 1.0, int level = 0);
-		_declspec(dllexport) void DumpDB(void);
-		_declspec(dllexport) void UpdateValues(void);
-		_declspec(dllexport) void finalizeDB(void)
+		THEWORLD_API int64_t addWD(WorldDefiner& WD);
+		THEWORLD_API bool eraseWD(WorldDefiner& WD);
+		THEWORLD_API bool eraseWD(float posX, float posZ, int level, WDType type);
+		THEWORLD_API bool eraseWD(int64_t wdRowid);
+		THEWORLD_API int getNumVertexMarkedForUpdate(void);
+		THEWORLD_API void LoadGISMap(const char* fileInput, bool writeReport, float metersInWU = 1.0, int level = 0);
+		THEWORLD_API void DumpDB(void);
+		THEWORLD_API void UpdateValues(void);
+		THEWORLD_API void finalizeDB(void)
 		{
 			if (m_DBInterface) m_DBInterface->finalizeDB();
 		}
-		_declspec(dllexport) std::string getMapName(void);
-		_declspec(dllexport) float gridStepInWU(void);
-		_declspec(dllexport) enum class TheWorld_Utils::MeshCacheBuffer::HeightsFormatInQuadrantBuffer getHeightsFormatInQuadrantBuffer(void);
-		_declspec(dllexport) std::string getGroundJson(std::chrono::system_clock::time_point& groundJsonUtc);
+		THEWORLD_API std::string getMapName(void);
+		THEWORLD_API float gridStepInWU(void);
+		THEWORLD_API enum class TheWorld_Utils::MeshCacheBuffer::HeightsFormatInQuadrantBuffer getHeightsFormatInQuadrantBuffer(void);
+		THEWORLD_API std::string getGroundJson(std::chrono::system_clock::time_point& groundJsonUtc);
 
 		enum class anchorType
 		{
 			center = 0,
 			upperleftcorner = 1
 		};
-		_declspec(dllexport) void getVertices(float anchorXInWUs, float anchorZInWUs, anchorType type, float size, vector<DBInterface::GridVertex>& mesh, int& numPointX, int& numPointZ, float& gridStepInWU, int level = 0);
-		_declspec(dllexport) void getVertices(float& anchorXInWUs, float& anchorZInWUs, anchorType type, int numVerticesX, int numVerticesZ, vector<DBInterface::GridVertex>& mesh, float& gridStepInWU, int level = 0);
-		_declspec(dllexport) void getQuadrantVertices(float lowerXGridVertex, float lowerZGridVertex, int numVerticesPerSize, float& gridStepInWU, int level, std::string& meshId, std::string& meshBuffer);
-		_declspec(dllexport) int alignDiskCacheAndDB(TheWorld_Utils::MeshCacheBuffer& cache, bool& stop, bool writeCompactVerticesToDB);
-		_declspec(dllexport) void alignDiskCacheAndDB(bool isInEditor, size_t numVerticesPerSize, int level);
-		_declspec(dllexport) void alignDiskCacheAndDBTask(size_t numVerticesPerSize, int level);
+		THEWORLD_API void getVertices(float anchorXInWUs, float anchorZInWUs, anchorType type, float size, vector<DBInterface::GridVertex>& mesh, int& numPointX, int& numPointZ, float& gridStepInWU, int level = 0);
+		THEWORLD_API void getVertices(float& anchorXInWUs, float& anchorZInWUs, anchorType type, int numVerticesX, int numVerticesZ, vector<DBInterface::GridVertex>& mesh, float& gridStepInWU, int level = 0);
+		THEWORLD_API void getQuadrantVertices(float lowerXGridVertex, float lowerZGridVertex, int numVerticesPerSize, float& gridStepInWU, int level, std::string& meshId, std::string& meshBuffer);
+		THEWORLD_API int alignDiskCacheAndDB(TheWorld_Utils::MeshCacheBuffer& cache, bool& stop, bool writeCompactVerticesToDB);
+		THEWORLD_API void alignDiskCacheAndDB(bool isInEditor, size_t numVerticesPerSize, int level);
+		THEWORLD_API void alignDiskCacheAndDBTask(size_t numVerticesPerSize, int level);
 		void deleteUnusedFiles(size_t numVerticesPerSize, int level);
 		void importExternalQuadrantsInDB(size_t numVerticesPerSize, int level);
 		void generateDetailDataForQuadrants(size_t numVerticesPerSize, int level);
 		void prepareQuadrantToBeImportedInWorkArea(TheWorld_Utils::QuadrantPos pos, std::string _cacheDir, std::string mapName, std::map<TheWorld_Utils::QuadrantPos, TheWorld_Utils::MeshCacheBuffer*>& diskCacheMap, bool renewMeshId);
-		_declspec(dllexport) void alignDiskCacheAndDBTaskInternal(size_t numVerticesPerSize, int level);
-		_declspec(dllexport) void stopAlignDiskCacheAndDBTasks(bool isInEditor);
-		_declspec(dllexport) void sync(bool isInEditor, bool inGameEditMode, size_t numVerticesPerSize, float gridStepInWU, std::string* clientQuadrants, std::string& replyClientQuadrants, std::string& replyProceGenStatus, std::string& replyExtraQuadrants, std::string& mapTextureRects, std::string& replyMapTextureRects);
-		_declspec(dllexport) void uploadMapTextureRects(bool isInEditor, bool inGameEditMode, size_t numVerticesPerSize, float gridStepInWU, std::string& mapTextureRects, std::string& replyMapTextureRects);
-		_declspec(dllexport) void checkMapTextureRects(bool isInEditor, bool inGameEditMode, size_t numVerticesPerSize, float gridStepInWU, std::string& mapTextureRects, std::string& replyMapTextureRects);
-		_declspec(dllexport) void stopAlignDiskCacheAndDBTask(size_t numVerticesPerSize, int level);
-		_declspec(dllexport) bool writeDiskCacheToDB(TheWorld_Utils::MeshCacheBuffer& cache, bool& stop, bool writeCompactVerticesToDB);
-		_declspec(dllexport) bool writeWorkDiskCacheFromDB(TheWorld_Utils::MeshCacheBuffer& cache, bool& stop);
-		_declspec(dllexport) void uploadCacheBuffer(float lowerXGridVertex, float lowerZGridVertex, int numVerticesPerSize, float& gridStepInWU, int level, std::string& meshBuffer, bool& refreshRequired, int32_t numQuadrantsPerSize, float quadrantGlobalSize, float quadrantWorldSize, bool regenOnServer);
-		_declspec(dllexport) void uploadMapQuadrantOverrides(bool isInEditor, int numVerticesPerSize, float& gridStepInWU, int level, std::string& buffer);
-		//_declspec(dllexport) void getPatches(float anchorX, float anchorZ, anchorType type, float size, vector<GridPatch>& patches, int& numPatchX, int& numPatchZ, float& gridStepInWU, int level = 0);
-		_declspec(dllexport) inline float calcPreviousCoordOnTheGridInWUs(float coordInWUs);
-		_declspec(dllexport) inline float calcNextCoordOnTheGridInWUs(float coordInWUs);
+		THEWORLD_API void alignDiskCacheAndDBTaskInternal(size_t numVerticesPerSize, int level);
+		THEWORLD_API void stopAlignDiskCacheAndDBTasks(bool isInEditor);
+		THEWORLD_API void sync(bool isInEditor, bool inGameEditMode, size_t numVerticesPerSize, float gridStepInWU, std::string* clientQuadrants, std::string& replyClientQuadrants, std::string& replyProceGenStatus, std::string& replyExtraQuadrants, std::string& mapTextureRects, std::string& replyMapTextureRects);
+		THEWORLD_API void uploadMapTextureRects(bool isInEditor, bool inGameEditMode, size_t numVerticesPerSize, float gridStepInWU, std::string& mapTextureRects, std::string& replyMapTextureRects);
+		THEWORLD_API void checkMapTextureRects(bool isInEditor, bool inGameEditMode, size_t numVerticesPerSize, float gridStepInWU, std::string& mapTextureRects, std::string& replyMapTextureRects);
+		THEWORLD_API void stopAlignDiskCacheAndDBTask(size_t numVerticesPerSize, int level);
+		THEWORLD_API bool writeDiskCacheToDB(TheWorld_Utils::MeshCacheBuffer& cache, bool& stop, bool writeCompactVerticesToDB);
+		THEWORLD_API bool writeWorkDiskCacheFromDB(TheWorld_Utils::MeshCacheBuffer& cache, bool& stop);
+		THEWORLD_API void uploadCacheBuffer(float lowerXGridVertex, float lowerZGridVertex, int numVerticesPerSize, float& gridStepInWU, int level, std::string& meshBuffer, bool& refreshRequired, int32_t numQuadrantsPerSize, float quadrantGlobalSize, float quadrantWorldSize, bool regenOnServer);
+		THEWORLD_API void uploadMapQuadrantOverrides(bool isInEditor, int numVerticesPerSize, float& gridStepInWU, int level, std::string& buffer);
+		//THEWORLD_API void getPatches(float anchorX, float anchorZ, anchorType type, float size, vector<GridPatch>& patches, int& numPatchX, int& numPatchZ, float& gridStepInWU, int level = 0);
+		THEWORLD_API float calcPreviousCoordOnTheGridInWUs(float coordInWUs);
+		THEWORLD_API float calcNextCoordOnTheGridInWUs(float coordInWUs);
 		std::string getCacheDir(void)
 		{
 			return m_DBInterface->dataPath();
