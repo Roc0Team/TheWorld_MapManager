@@ -326,7 +326,7 @@ namespace TheWorld_MapManager
 		}
 		THEWORLD_API std::string getMapName(void);
 		THEWORLD_API float gridStepInWU(void);
-		THEWORLD_API enum class TheWorld_Utils::MeshCacheBuffer::HeightsFormatInQuadrantBuffer getHeightsFormatInQuadrantBuffer(void);
+		THEWORLD_API enum TheWorld_Utils::MeshCacheBuffer::HeightsFormatInQuadrantBuffer getHeightsFormatInQuadrantBuffer(void);
 		THEWORLD_API std::string getGroundJson(std::chrono::system_clock::time_point& groundJsonUtc);
 
 		enum class anchorType

@@ -237,7 +237,7 @@ namespace TheWorld_MapManager
 		jsonTextureRectFile.close();
 	}
 
-	std::string DBJson::getQuadrantHash(float gridStepInWU, size_t numVerticesPerSize, size_t level, float lowerXGridVertex, float lowerZGridVertex, enum class DBInterface::QuadrantStatus& status, enum class QuadrantVertexStoreType& vertexStoreType)
+	std::string DBJson::getQuadrantHash(float gridStepInWU, size_t numVerticesPerSize, size_t level, float lowerXGridVertex, float lowerZGridVertex, enum DBInterface::QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType)
 	{
 		if (dataPath().length() == 0)
 			throw(MapManagerExceptionDBExceptionNotInitialized(__FUNCTION__));
@@ -258,7 +258,7 @@ namespace TheWorld_MapManager
 		return root["hash_text"].asString() + base64_decode(root["hash_binary"].asString());
 	}
 
-	bool DBJson::writeQuadrantToDB(TheWorld_Utils::MeshCacheBuffer& cache, TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData& cacheQuadrantData, std::string strBuffer, enum class QuadrantVertexStoreType vertexStoreType, bool& stop)
+	bool DBJson::writeQuadrantToDB(TheWorld_Utils::MeshCacheBuffer& cache, TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData& cacheQuadrantData, std::string strBuffer, enum QuadrantVertexStoreType vertexStoreType, bool& stop)
 	{
 		if (dataPath().length() == 0)
 			throw(MapManagerExceptionDBExceptionNotInitialized(__FUNCTION__));
@@ -417,7 +417,7 @@ namespace TheWorld_MapManager
 		return true;
 	}
 
-	void DBJson::readQuadrantFromDB(TheWorld_Utils::MeshCacheBuffer& cache, std::string& meshId, std::string& strBuffer, enum class DBInterface::QuadrantStatus& status, enum class QuadrantVertexStoreType& vertexStoreType, TheWorld_Utils::TerrainEdit& terrainEdit)
+	void DBJson::readQuadrantFromDB(TheWorld_Utils::MeshCacheBuffer& cache, std::string& meshId, std::string& strBuffer, enum DBInterface::QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType, TheWorld_Utils::TerrainEdit& terrainEdit)
 	{
 		TheWorld_Utils::GuardProfiler profiler(std::string("readQuadrantFromDB ") + __FUNCTION__, "ALL");
 
@@ -455,7 +455,7 @@ namespace TheWorld_MapManager
 		terrainEdit.size = sizeof(TheWorld_Utils::TerrainEdit);
 		terrainEdit.needUploadToServer(rootTerrainData["007_needUploadToServer"].asBool());
 		//terrainEdit.normalsNeedRegen(rootTerrainData["003_normalsNeedRegen"].asBool());
-		terrainEdit.terrainType = (enum class TheWorld_Utils::TerrainEdit::TerrainType)rootTerrainData["001_terrainType"].asInt();
+		terrainEdit.terrainType = (enum TheWorld_Utils::TerrainEdit::TerrainType)rootTerrainData["001_terrainType"].asInt();
 		terrainEdit.minHeight = float(rootTerrainData["008_minHeight"].asDouble());
 		terrainEdit.maxHeight = float(rootTerrainData["009_maxHeight"].asDouble());
 

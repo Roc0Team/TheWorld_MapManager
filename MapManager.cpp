@@ -325,7 +325,7 @@ namespace TheWorld_MapManager
 			throw(MapManagerException(__FUNCTION__, std::string("MapManager not initialized!").c_str()));
 		return g_gridStepInWU;
 	}
-	enum class TheWorld_Utils::MeshCacheBuffer::HeightsFormatInQuadrantBuffer MapManager::getHeightsFormatInQuadrantBuffer(void)
+	enum TheWorld_Utils::MeshCacheBuffer::HeightsFormatInQuadrantBuffer MapManager::getHeightsFormatInQuadrantBuffer(void)
 	{
 		return g_heightsFormatInQuadrantBuffer;
 	}
@@ -1151,8 +1151,8 @@ namespace TheWorld_MapManager
 		
 		std::string meshId;
 		TheWorld_Utils::TerrainEdit terrainEdit;
-		enum class DBInterface::QuadrantStatus status;
-		enum class DBInterface::QuadrantVertexStoreType vertexStoreType;
+		enum DBInterface::QuadrantStatus status;
+		enum DBInterface::QuadrantVertexStoreType vertexStoreType;
 		std::string strBuffer;
 		m_DBInterface->readQuadrantFromDB(cache, meshId, strBuffer, status, vertexStoreType, terrainEdit);
 
@@ -2893,8 +2893,8 @@ namespace TheWorld_MapManager
 		int ret = MAPMANAGER_NOTHING_TO_DO;
 
 		std::string diskCacheMeshId = cache.getMeshIdFromDisk();
-		enum class DBInterface::QuadrantStatus status;
-		enum class DBInterface::QuadrantVertexStoreType vertexStoreType;
+		enum DBInterface::QuadrantStatus status;
+		enum DBInterface::QuadrantVertexStoreType vertexStoreType;
 		std::string dbMeshId = m_DBInterface->getQuadrantHash(cache.getGridStepInWU(), cache.getNumVerticesPerSize(), cache.getLevel(), cache.getLowerXGridVertex(), cache.getLowerZGridVertex(), status, vertexStoreType);
 		if (status == DBInterface::QuadrantStatus::Loading)
 			dbMeshId = "";

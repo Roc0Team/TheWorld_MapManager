@@ -26,7 +26,7 @@ namespace TheWorld_MapManager
 		}
 	}
 
-	void DBFactory::setConnectionType(enum class DBInterface::ConnectionType type, DBInterface::DBType dbt)
+	void DBFactory::setConnectionType(enum DBInterface::ConnectionType type, DBInterface::DBType dbt)
 	{
 		switch (dbt)
 		{

@@ -351,9 +351,9 @@ namespace TheWorld_MapManager
 		virtual void getWDRowIdForVertex(int64_t vertexRowid, std::vector<int64_t>& vectWDRowId) = 0;
 		virtual bool getFirstModfiedVertex(GridVertex& gridVertex, std::vector<WorldDefiner>& vectWD) = 0;
 		virtual bool getNextModfiedVertex(GridVertex& gridVertex, std::vector<WorldDefiner>& vectWD) = 0;
-		virtual std::string getQuadrantHash(float gridStep, size_t vertexPerSize, size_t level, float posX, float posZ, enum class DBInterface::QuadrantStatus& status, enum class QuadrantVertexStoreType& vertexStoreType) = 0;
-		virtual bool writeQuadrantToDB(TheWorld_Utils::MeshCacheBuffer& cache, TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData& cacheQuadrantData, std::string strBuffer, enum class QuadrantVertexStoreType vertexStoreType, bool& stop) = 0;
-		virtual void readQuadrantFromDB(TheWorld_Utils::MeshCacheBuffer& cache, std::string& meshId, std::string& strBuffer, enum class DBInterface::QuadrantStatus& status, enum class QuadrantVertexStoreType& vertexStoreType, TheWorld_Utils::TerrainEdit& terrainEdit) = 0;
+		virtual std::string getQuadrantHash(float gridStep, size_t vertexPerSize, size_t level, float posX, float posZ, enum DBInterface::QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType) = 0;
+		virtual bool writeQuadrantToDB(TheWorld_Utils::MeshCacheBuffer& cache, TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData& cacheQuadrantData, std::string strBuffer, enum QuadrantVertexStoreType vertexStoreType, bool& stop) = 0;
+		virtual void readQuadrantFromDB(TheWorld_Utils::MeshCacheBuffer& cache, std::string& meshId, std::string& strBuffer, enum DBInterface::QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType, TheWorld_Utils::TerrainEdit& terrainEdit) = 0;
 		virtual void finalizeDB(void) = 0;
 		virtual void deleteUnusedFiles(float gridStepInWU, size_t numVerticesPerSize, int level) = 0;
 		virtual void importExternalQuadrants(float gridStepInWU, size_t numVerticesPerSize, int level) = 0;

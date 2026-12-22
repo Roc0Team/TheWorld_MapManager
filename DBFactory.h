@@ -9,7 +9,7 @@ namespace TheWorld_MapManager
 	{
 	public:
 		static DBInterface* getDB(DBInterface::DBType dbt, std::string dataPath);
-		static void setConnectionType(enum class DBInterface::ConnectionType type, DBInterface::DBType dbt);
+		static void setConnectionType(enum DBInterface::ConnectionType type, DBInterface::DBType dbt);
 		//{
 		//	DBSQLLiteOps::setConnectionType(type);
 		//}

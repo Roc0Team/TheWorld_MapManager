@@ -17,7 +17,7 @@ namespace TheWorld_MapManager
 {
 	DBSQLLiteConn DBSQLLiteOps::s_conn;
 	DBThreadContextPool DBSQLLiteOps::s_connPool;
-	enum class DBInterface::ConnectionType DBSQLLiteOps::s_connType = DBInterface::ConnectionType::SingleConn;
+	enum DBInterface::ConnectionType DBSQLLiteOps::s_connType = DBInterface::ConnectionType::SingleConn;
 	std::recursive_mutex DBSQLLiteOps::s_DBAccessMtx;
 	std::map<std::string, std::recursive_mutex*> DBSQLLiteConn::s_mutexPool;
 	std::recursive_mutex DBSQLLiteConn::s_mutexPoolMtx;
@@ -940,7 +940,7 @@ namespace TheWorld_MapManager
 		}
 	}
 
-	std::string DBSQLLite::getQuadrantHash(float gridStep, size_t vertexPerSize, size_t level, float posX, float posZ, enum class DBInterface::QuadrantStatus& status, enum class QuadrantVertexStoreType& vertexStoreType)
+	std::string DBSQLLite::getQuadrantHash(float gridStep, size_t vertexPerSize, size_t level, float posX, float posZ, enum DBInterface::QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType)
 	{
 		std::string h = "";
 		status = DBInterface::QuadrantStatus::NotSet;
@@ -979,7 +979,7 @@ namespace TheWorld_MapManager
 		return h;
 	}
 
-	bool DBSQLLite::writeQuadrantToDB(TheWorld_Utils::MeshCacheBuffer& cache, TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData& cacheQuadrantData, std::string strBuffer, enum class QuadrantVertexStoreType vertexStoreType, bool& stop)
+	bool DBSQLLite::writeQuadrantToDB(TheWorld_Utils::MeshCacheBuffer& cache, TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData& cacheQuadrantData, std::string strBuffer, enum QuadrantVertexStoreType vertexStoreType, bool& stop)
 	{
 		TheWorld_Utils::GuardProfiler profiler(std::string("writeQuadrantToDB ") + __FUNCTION__, "ALL");
 
@@ -1001,8 +1001,8 @@ namespace TheWorld_MapManager
 		if (m_dbOpsInternalTransaction.isTransactionOpened())
 			throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite cannot procede inside caller's transaction!", ""), 0);
 
-		enum class DBInterface::QuadrantStatus status;
-		enum class DBInterface::QuadrantVertexStoreType _vertexStoreType;
+		enum DBInterface::QuadrantStatus status;
+		enum DBInterface::QuadrantVertexStoreType _vertexStoreType;
 		std::string hash = getQuadrantHash(gridStep, vertexPerSize, level, quadPosX, quadPosZ, status, _vertexStoreType);
 
 		beginTransaction();
@@ -1863,7 +1863,7 @@ namespace TheWorld_MapManager
 		return true;
 	}
 
-	void DBSQLLite::readQuadrantFromDB(TheWorld_Utils::MeshCacheBuffer& cache, std::string& meshId, std::string& strBuffer, enum class DBInterface::QuadrantStatus& status, enum class QuadrantVertexStoreType& vertexStoreType, TheWorld_Utils::TerrainEdit& terrainEdit)
+	void DBSQLLite::readQuadrantFromDB(TheWorld_Utils::MeshCacheBuffer& cache, std::string& meshId, std::string& strBuffer, enum DBInterface::QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType, TheWorld_Utils::TerrainEdit& terrainEdit)
 	{
 		TheWorld_Utils::GuardProfiler profiler(std::string("readQuadrantFromDB ") + __FUNCTION__, "ALL");
 		

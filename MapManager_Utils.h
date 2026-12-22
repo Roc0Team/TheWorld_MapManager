@@ -76,7 +76,9 @@ namespace TheWorld_MapManager
 			if (m_consoleOutputEnabled)
 				std::cout << message << " duration = " << duration().count() << " ms\n";
 			if (m_plogOutputEnabled)
+			{
 				PLOG_INFO << message << " duration = " << duration().count() << " ms";
+			}
 		}
 	private:
 		bool m_plogOutputEnabled;

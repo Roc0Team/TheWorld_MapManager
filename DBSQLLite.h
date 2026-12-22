@@ -250,7 +250,7 @@ namespace TheWorld_MapManager
 			return m_initialized; 
 		}
 
-		static void setConnectionType(enum class DBInterface::ConnectionType type)
+		static void setConnectionType(enum DBInterface::ConnectionType type)
 		{
 			if (type == DBInterface::ConnectionType::MultiConn)
 			{
@@ -615,11 +615,11 @@ namespace TheWorld_MapManager
 	private:
 		static DBSQLLiteConn s_conn;
 		static DBThreadContextPool s_connPool;
-		static enum class DBInterface::ConnectionType s_connType;
+		static enum DBInterface::ConnectionType s_connType;
 		static std::recursive_mutex s_DBAccessMtx;
 
 		DBSQLLiteConn* m_conn;
-		enum class DBInterface::ConnectionType m_connType;
+		enum DBInterface::ConnectionType m_connType;
 		bool m_initialized;
 		bool m_lockAcquired;
 		sqlite3_stmt* m_stmt;
@@ -634,7 +634,7 @@ namespace TheWorld_MapManager
 		DBSQLLite(DBType dbt, const char* dataPath, bool consoleDebugMode = false);
 		~DBSQLLite();
 		
-		static void setConnectionType(enum class DBInterface::ConnectionType type)
+		static void setConnectionType(enum DBInterface::ConnectionType type)
 		{
 			DBSQLLiteOps::setConnectionType(type);
 		}
@@ -665,9 +665,9 @@ namespace TheWorld_MapManager
 		virtual void getWDRowIdForVertex(int64_t vertexRowid, std::vector<int64_t>& vectWDRowId);
 		virtual bool getFirstModfiedVertex(GridVertex& gridVertex, std::vector<WorldDefiner>& vectWD);
 		virtual bool getNextModfiedVertex(GridVertex& gridVertex, std::vector<WorldDefiner>& vectWD);
-		virtual std::string getQuadrantHash(float gridStep, size_t vertexPerSize, size_t level, float posX, float posZ, enum class DBInterface::QuadrantStatus& status, enum class QuadrantVertexStoreType& vertexStoreType);
-		virtual bool writeQuadrantToDB(TheWorld_Utils::MeshCacheBuffer& cache, TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData& cacheQuadrantData, std::string strBuffer, enum class QuadrantVertexStoreType vertexStoreType, bool& stop);
-		virtual void readQuadrantFromDB(TheWorld_Utils::MeshCacheBuffer& cache, std::string& meshId, std::string& strBuffer, enum class QuadrantStatus& status, enum class QuadrantVertexStoreType& vertexStoreType, TheWorld_Utils::TerrainEdit& terrainEdit);
+		virtual std::string getQuadrantHash(float gridStep, size_t vertexPerSize, size_t level, float posX, float posZ, enum DBInterface::QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType);
+		virtual bool writeQuadrantToDB(TheWorld_Utils::MeshCacheBuffer& cache, TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData& cacheQuadrantData, std::string strBuffer, enum QuadrantVertexStoreType vertexStoreType, bool& stop);
+		virtual void readQuadrantFromDB(TheWorld_Utils::MeshCacheBuffer& cache, std::string& meshId, std::string& strBuffer, enum QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType, TheWorld_Utils::TerrainEdit& terrainEdit);
 		virtual void finalizeDB(void);
 		virtual void deleteUnusedFiles(float gridStepInWU, size_t numVerticesPerSize, int level);
 		virtual void importExternalQuadrants(float gridStepInWU, size_t numVerticesPerSize, int level);

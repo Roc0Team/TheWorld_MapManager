@@ -6,6 +6,7 @@ namespace TheWorld_MapManager
 {
 	enum class WDType
 	{
+		notSet = -1,
 		elevator = 0,
 		depressor = 1,
 		flattener = 2
@@ -13,6 +14,7 @@ namespace TheWorld_MapManager
 	
 	enum class WDFunctionType
 	{
+		notSet = -1,
 		MaxEffectOnWD = 0,
 		MinEffectOnWD = 1
 	};
@@ -26,10 +28,10 @@ namespace TheWorld_MapManager
 		//	*this = wd;
 		//}
 
-		THEWORLD_API WorldDefiner(float posX, float posZ, enum class WDType type, enum class WDFunctionType functionType, float strength, float AOE, int level = 0, void* fp = nullptr);
+		THEWORLD_API WorldDefiner(float posX, float posZ, enum WDType type, enum WDFunctionType functionType, float strength, float AOE, int level = 0, void* fp = nullptr);
 		THEWORLD_API ~WorldDefiner();
 
-		THEWORLD_API void setInternalValues(float posX, float posZ, int level, enum class WDType type, float radius, float azimuth, float azimuthDegree, float strength, float AOE, enum class WDFunctionType functionType, int64_t rowid, void* fp = nullptr);
+		THEWORLD_API void setInternalValues(float posX, float posZ, int level, enum WDType type, float radius, float azimuth, float azimuthDegree, float strength, float AOE, enum WDFunctionType functionType, int64_t rowid, void* fp = nullptr);
 
 		THEWORLD_API float getPosX(void) const
 		{
@@ -39,7 +41,7 @@ namespace TheWorld_MapManager
 		{
 			return m_posZ; 
 		};
-		THEWORLD_API enum class WDType getType(void) const
+		THEWORLD_API enum WDType getType(void) const
 		{
 			return m_type; 
 		};
@@ -67,7 +69,7 @@ namespace TheWorld_MapManager
 		{
 			return m_azimuthDegree; 
 		};
-		THEWORLD_API enum class WDFunctionType getFunctionType(void) const
+		THEWORLD_API enum WDFunctionType getFunctionType(void) const
 		{
 			return m_functionType; 
 		};
@@ -112,14 +114,14 @@ namespace TheWorld_MapManager
 	private:
 		float m_posX;
 		float m_posZ;
-		enum class WDType m_type;
+		enum WDType m_type;
 		float m_strength;
 		float m_AOE;
 		int m_level;
 		float m_radius;
 		float m_azimuth;
 		float m_azimuthDegree;
-		enum class WDFunctionType m_functionType;
+		enum WDFunctionType m_functionType;
 		int64_t m_rowid;
 	};
 }
