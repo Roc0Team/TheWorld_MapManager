@@ -1108,7 +1108,6 @@ namespace TheWorld_MapManager
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantLoading.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 			rc = dbOps->execStmt();
-			int numDeleted = sqlite3_changes(dbOps->getConn());
 			if (rc != SQLITE_DONE)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to delete from QuadrantLoading table!", sqlite3_errmsg(dbOps->getConn()), rc));
 			dbOps->finalizeStmt();
@@ -1119,7 +1118,6 @@ namespace TheWorld_MapManager
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind TerrainQuadrant.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 			rc = dbOps->execStmt();
-			numDeleted = sqlite3_changes(dbOps->getConn());
 			if (rc != SQLITE_DONE)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to delete from TerrainQuadrant table!", sqlite3_errmsg(dbOps->getConn()), rc));
 			dbOps->finalizeStmt();
@@ -1167,7 +1165,6 @@ namespace TheWorld_MapManager
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantDataCompact.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 			rc = dbOps->execStmt();
-			size_t numDeleted = sqlite3_changes(dbOps->getConn());
 			if (rc != SQLITE_DONE)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to delete from QuadrantDataCompact table!", sqlite3_errmsg(dbOps->getConn()), rc));
 			dbOps->finalizeStmt();
@@ -1176,8 +1173,7 @@ namespace TheWorld_MapManager
 
 		if (_vertexStoreType == QuadrantVertexStoreType::eXtended && cacheQuadrantData.heights32Buffer->size() == 0)
 		{
-			size_t numDeleted = eraseVertices(quadPosX, quadEndPosX, quadPosZ, quadEndPosZ, level);
-			numDeleted = 0;
+			eraseVertices(quadPosX, quadEndPosX, quadPosZ, quadEndPosZ, level);
 		}
 			
 		if ( (_vertexStoreType == QuadrantVertexStoreType::Compact && strBuffer.size() > 0)
@@ -1444,7 +1440,6 @@ namespace TheWorld_MapManager
 						throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind NoiseValuesQuadrant.DesideredMinHeigthMandatory failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
 					rc = dbOps->execStmt();
-					int numInsertedUpdated = sqlite3_changes(dbOps->getConn());
 					if (rc != SQLITE_DONE)
 						throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to insert/replace into NoiseValuesQuadrant table!", sqlite3_errmsg(dbOps->getConn()), rc));
 
@@ -1467,7 +1462,6 @@ namespace TheWorld_MapManager
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantDataCompact.Data failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 				rc = dbOps->execStmt();
-				int numInsertedUpdated = sqlite3_changes(dbOps->getConn());
 				if (rc != SQLITE_DONE)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to insert/replace into QuadrantDataCompact table!", sqlite3_errmsg(dbOps->getConn()), rc));
 				dbOps->finalizeStmt();
@@ -1478,7 +1472,6 @@ namespace TheWorld_MapManager
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantLoading.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 				rc = dbOps->execStmt();
-				int numDeleted = sqlite3_changes(dbOps->getConn());
 				if (rc != SQLITE_DONE)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to delete from QuadrantLoading table!", sqlite3_errmsg(dbOps->getConn()), rc));
 				dbOps->finalizeStmt();
@@ -1493,7 +1486,6 @@ namespace TheWorld_MapManager
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind Quadrant.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 				rc = dbOps->execStmt();
-				int numUpdated = sqlite3_changes(dbOps->getConn());
 				if (rc != SQLITE_DONE)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to update from Quadrant table!", sqlite3_errmsg(dbOps->getConn()), rc));
 				dbOps->finalizeStmt();
@@ -1557,8 +1549,6 @@ namespace TheWorld_MapManager
 				{
 					for (size_t x = startIdxX; x < vertexPerSize; x++)
 					{
-						startIdxX = startIdxZ = 0;
-
 						float vertexPosX = quadPosX + x * gridStep;
 						float vertexPosY = cacheQuadrantData.heights32Buffer->_deprecated_get_at_ref<float>(x, z, vertexPerSize);
 						float vertexPosZ = quadPosZ + z * gridStep;
@@ -1836,7 +1826,6 @@ namespace TheWorld_MapManager
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantLoading.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 				rc = dbOps->execStmt();
-				int numDeleted = sqlite3_changes(dbOps->getConn());
 				if (rc != SQLITE_DONE)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to delete from QuadrantLoading table!", sqlite3_errmsg(dbOps->getConn()), rc));
 				dbOps->finalizeStmt();
@@ -1851,7 +1840,6 @@ namespace TheWorld_MapManager
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantLoading.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 				rc = dbOps->execStmt();
-				int numUpdated = sqlite3_changes(dbOps->getConn());
 				if (rc != SQLITE_DONE)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to delete from QuadrantLoading table!", sqlite3_errmsg(dbOps->getConn()), rc));
 				dbOps->finalizeStmt();
@@ -1879,8 +1867,6 @@ namespace TheWorld_MapManager
 		int level = cache.getLevel();
 		float quadPosX = cache.getLowerXGridVertex();
 		float quadPosZ = cache.getLowerZGridVertex();
-		float quadEndPosX = quadPosX + (vertexPerSize - 1) * gridStep;
-		float quadEndPosZ = quadPosZ + (vertexPerSize - 1) * gridStep;
 
 		string sql1 = "SELECT Hash, Status, VertexStoreType FROM Quadrant WHERE GridStepInWU = %s AND VertexPerSize = %s AND Level = %s AND PosXStart = %s AND PosZStart = %s;";
 		string sql = dbOps.completeSQL(sql1.c_str(), to_string(gridStep).c_str(), to_string(vertexPerSize).c_str(), to_string(level).c_str(), to_string(quadPosX).c_str(), to_string(quadPosZ).c_str());

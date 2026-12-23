@@ -434,8 +434,6 @@ namespace TheWorld_MapManager
 		int level = cache.getLevel();
 		float lowerXGridVertex = cache.getLowerXGridVertex();
 		float lowerZGridVertex = cache.getLowerZGridVertex();
-		float higherXGridVertex = lowerXGridVertex + (numVerticesPerSize - 1) * gridStepInWU;
-		float higherZGridVertex = lowerZGridVertex + (numVerticesPerSize - 1) * gridStepInWU;
 		std::string quadrantFilePath = getQuadrantFilePath(gridStepInWU, numVerticesPerSize, level, lowerXGridVertex, lowerZGridVertex);
 
 		if (!fs::exists(quadrantFilePath))

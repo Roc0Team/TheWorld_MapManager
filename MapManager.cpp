@@ -903,9 +903,6 @@ namespace TheWorld_MapManager
 		else
 			throw(MapManagerException(__FUNCTION__, string("Unknown anchor type").c_str()));
 
-		anchorXInWUs = calcNextCoordOnTheGridInWUs(anchorXInWUs);
-		anchorZInWUs = calcNextCoordOnTheGridInWUs(anchorZInWUs);
-
 		int numFoundInDB = 0;
 		
 		internalGetVertices(min_X_OnTheGridInWUs, max_X_OnTheGridInWUs, min_Z_OnTheGridInWUs, max_Z_OnTheGridInWUs, mesh, numPointX, numPointZ, gridStepInWU, numFoundInDB, level);
@@ -1562,7 +1559,6 @@ namespace TheWorld_MapManager
 		inBufferCursor += size;
 
 		TheWorld_Utils::MemoryBuffer mapTextureRectsBuffer((BYTE*)mapTextureRects.c_str() + inBufferCursor, mapTextureRectsBufferSize);
-		inBufferCursor += mapTextureRectsBufferSize;
 
 		size_t numWorkedRects = 0;
 		TheWorld_Utils::MemoryBuffer workedRectsBuffer;
@@ -1667,7 +1663,6 @@ namespace TheWorld_MapManager
 		inBufferCursor += size;
 
 		TheWorld_Utils::MemoryBuffer mapTextureRectsBuffer((BYTE*)mapTextureRects.c_str() + inBufferCursor, mapTextureRectsBufferSize);
-		inBufferCursor += mapTextureRectsBufferSize;
 
 		size_t numWorkedRects = 0;
 		TheWorld_Utils::MemoryBuffer workedRectsBuffer;
@@ -1686,7 +1681,7 @@ namespace TheWorld_MapManager
 			mapTextureRectPos.deserialize(mapTextureRectPosBuffer);
 
 			bool timeFromTexture;
-			std::chrono::system_clock::time_point _textureRectServerTime = textureRectServerTime(mapTextureRectPos, numVerticesPerSize, gridStepInWU, timeFromTexture);
+			textureRectServerTime(mapTextureRectPos, numVerticesPerSize, gridStepInWU, timeFromTexture);
 
 			MapTextureRect mapTextureRect(this, mapTextureRectPos, gridStepInWU, numVerticesPerSize);
 			TheWorld_Utils::MemoryBuffer imageBuffer;
@@ -2087,8 +2082,6 @@ namespace TheWorld_MapManager
 					tw_sleep_ms(50);
 				}
 			}
-			else
-				done = false;
 		}
 
 		PLOG_INFO << "Align CACHE <==> DB - Stop alignement thread - " << "map=" << s_mapName << " numVerticesPerSize=" << numVerticesPerSize << " level=" << level;
@@ -2209,7 +2202,7 @@ namespace TheWorld_MapManager
 
 							TheWorld_Utils::QuadrantPos pos = cacheMapItem.first;
 							
-							bool refreshed = cacheMapItem.second->refreshInternalCacheQuadrantDataFromDisk(false, false);	// we choose more recent cache data between work cache and normal cache
+							cacheMapItem.second->refreshInternalCacheQuadrantDataFromDisk(false, false);	// we choose more recent cache data between work cache and normal cache
 							TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData* internalQuadrantData = cacheMapItem.second->internalCacheQuadrantData();
 							TheWorld_Utils::TerrainEdit* terrainEdit = internalQuadrantData->terrainData();
 							//pos.TRACK_QUADRANT_FOR_DEBUG(std::string("SERVER PROCEDURAL TERRAIN GENERATION - ") + "Processing quadrant for height generation", internalQuadrantData->meshId);
@@ -2557,7 +2550,7 @@ namespace TheWorld_MapManager
 
 						TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData* internalQuadrantData = cacheMapItem.second->internalCacheQuadrantData();
 						bool renewMeshIdOnUpdate = true;	// we need to renew meshId if the heights are changed to be sure that client will update cache when receiving new meshId, but for blending only we can keep same meshId as we are just updating borders and not heights, so client can keep using same cached mesh and just update borders with shader blending
-						bool updated = cacheMapItem.second->calcMinMaxHeights(pos, renewMeshIdOnUpdate, *internalQuadrantData);
+						cacheMapItem.second->calcMinMaxHeights(pos, renewMeshIdOnUpdate, *internalQuadrantData);
 						
 						//TheWorld_Utils::TerrainEdit* terrainEdit = internalQuadrantData->terrainData();
 						//bool b = TheWorld_Utils::MeshCacheBuffer::debugCheckMinMaxHeight(pos, terrainEdit, "calcMinMaxHeights", &internalQuadrantData->meshId, internalQuadrantData->heights16Buffer, internalQuadrantData->heights32Buffer);
@@ -3532,7 +3525,7 @@ namespace TheWorld_MapManager
 
 		if (writeReport) outFile.close();
 
-		int64_t rowid = m_DBInterface->addWDAndVertices(NULL, vectGridVertices);
+		m_DBInterface->addWDAndVertices(NULL, vectGridVertices);
 
 		
 		if (instrumented()) clock.printDuration(__FUNCTION__);
