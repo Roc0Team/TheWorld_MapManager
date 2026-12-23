@@ -15,20 +15,20 @@ namespace TheWorld_MapManager
 
 	std::recursive_mutex DBInterface::s_DBAccessMtx;
 	
-	std::recursive_mutex& DBInterface::getExclusiveDBAccessMutex(void)
+	std::recursive_mutex& DBInterface::getExclusiveDBAccessMutex()
 	{
 		//TheWorld_Utils::Timer<std::chrono::milliseconds, std::chrono::steady_clock> clock(false, false);
 		return s_DBAccessMtx;
 	}
 
-	void DBInterface::acquireExclusiveAccessToDB(void)
+	void DBInterface::acquireExclusiveAccessToDB()
 	{
 		s_DBAccessMtx.lock();
 	}
 
 #pragma warning(push)
 #pragma warning(disable : 26110)
-	void DBInterface::releaseExclusiveAccessToDB(void)
+	void DBInterface::releaseExclusiveAccessToDB()
 	{
 		s_DBAccessMtx.unlock();
 	}

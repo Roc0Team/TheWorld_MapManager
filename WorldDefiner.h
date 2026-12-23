@@ -33,48 +33,48 @@ namespace TheWorld_MapManager
 
 		THEWORLD_API void setInternalValues(float posX, float posZ, int level, enum WDType type, float radius, float azimuth, float azimuthDegree, float strength, float AOE, enum WDFunctionType functionType, int64_t rowid, void* fp = nullptr);
 
-		[[nodiscard]] THEWORLD_API float getPosX(void) const
+		[[nodiscard]] THEWORLD_API float getPosX() const
 		{
 			return m_posX;
 		};
-		[[nodiscard]] THEWORLD_API float getPosZ(void) const
+		[[nodiscard]] THEWORLD_API float getPosZ() const
 		{
 			return m_posZ; 
 		};
-		[[nodiscard]] THEWORLD_API enum WDType getType(void) const
+		[[nodiscard]] THEWORLD_API enum WDType getType() const
 		{
 			return m_type; 
 		};
-		[[nodiscard]] THEWORLD_API float getStrength(void) const
+		[[nodiscard]] THEWORLD_API float getStrength() const
 		{
 			return m_strength; 
 		};
-		[[nodiscard]] THEWORLD_API float getAOE(void) const
+		[[nodiscard]] THEWORLD_API float getAOE() const
 		{
 			return m_AOE; 
 		};
-		[[nodiscard]] THEWORLD_API int getLevel(void) const
+		[[nodiscard]] THEWORLD_API int getLevel() const
 		{
 			return m_level; 
 		};
-		[[nodiscard]] THEWORLD_API float getRadius(void) const
+		[[nodiscard]] THEWORLD_API float getRadius() const
 		{
 			return m_radius; 
 		};
-		[[nodiscard]] THEWORLD_API float getAzimuth(void) const
+		[[nodiscard]] THEWORLD_API float getAzimuth() const
 		{
 			return m_azimuth; 
 		};
-		[[nodiscard]] THEWORLD_API float getAzimuthDegree(void) const
+		[[nodiscard]] THEWORLD_API float getAzimuthDegree() const
 		{
 			return m_azimuthDegree; 
 		};
-		[[nodiscard]] THEWORLD_API enum WDFunctionType getFunctionType(void) const
+		[[nodiscard]] THEWORLD_API enum WDFunctionType getFunctionType() const
 		{
 			return m_functionType; 
 		};
 
-		[[nodiscard]] THEWORLD_API int64_t getRowid(void) const
+		[[nodiscard]] THEWORLD_API int64_t getRowid() const
 		{
 			return m_rowid; 
 		};

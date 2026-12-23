@@ -19,17 +19,17 @@ namespace TheWorld_MapManager
 	class DBSQLLiteConn
 	{
 	public:
-		DBSQLLiteConn(void)
+		DBSQLLiteConn()
 		{
 			m_pDB = NULL;
 		}
 		
-		~DBSQLLiteConn(void)
+		~DBSQLLiteConn()
 		{
 			if (isOpened())
 				close();
 		}
-		virtual const char* classname(void)
+		virtual const char* classname()
 		{
 			return "DBSQLLiteConn"; 
 		}
@@ -53,7 +53,7 @@ namespace TheWorld_MapManager
 															// not specified SQLITE_OPEN_FULLMUTEX in sqlite3_open_v2
 		}
 
-		void close(void)
+		void close()
 		{
 			if (m_pDB == NULL)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB not opened!"));
@@ -65,12 +65,12 @@ namespace TheWorld_MapManager
 			m_pDB = NULL;
 		}
 
-		bool isOpened(void)
+		bool isOpened()
 		{
 			return (m_pDB != NULL); 
 		}
 
-		sqlite3* getConn(void) 
+		sqlite3* getConn()
 		{
 			return m_pDB; 
 		}
@@ -93,7 +93,7 @@ namespace TheWorld_MapManager
 		}
 #pragma warning(pop)
 
-		std::recursive_mutex& getExclusiveDBAccessMutex(void)
+		std::recursive_mutex& getExclusiveDBAccessMutex()
 		{
 			//s_mutexPoolMtx.lock();
 			//if (!s_mutexPool.contains(m_dbFilePath))
@@ -116,16 +116,16 @@ namespace TheWorld_MapManager
 	class DBThreadContext
 	{
 	public:
-		DBThreadContext(void)
+		DBThreadContext()
 		{
 		}
 
-		~DBThreadContext(void)
+		~DBThreadContext()
 		{
 			deinit();
 		}
 
-		void deinit(void)
+		void deinit()
 		{
 			m_mapConnMtx.lock();
 			for (auto& item : m_mapConn)
@@ -156,11 +156,11 @@ namespace TheWorld_MapManager
 	class DBThreadContextPool
 	{
 	public:
-		DBThreadContextPool(void)
+		DBThreadContextPool()
 		{
 		}
 
-		~DBThreadContextPool(void)
+		~DBThreadContextPool()
 		{
 			m_mapCtxMtx.lock();
 			for (auto& item : m_mapCtx)
@@ -169,7 +169,7 @@ namespace TheWorld_MapManager
 			m_mapCtxMtx.unlock();
 		}
 
-		DBThreadContext* getCurrentCtx(void)
+		DBThreadContext* getCurrentCtx()
 		{
 			size_t tid = std::hash<std::thread::id>{}(std::this_thread::get_id());
 			m_mapCtxMtx.lock();
@@ -180,7 +180,7 @@ namespace TheWorld_MapManager
 			return ctx;
 		}
 
-		void resetForCurrentThread(void)
+		void resetForCurrentThread()
 		{
 			size_t tid = std::hash<std::thread::id>{}(std::this_thread::get_id());
 			m_mapCtxMtx.lock();
@@ -245,7 +245,7 @@ namespace TheWorld_MapManager
 			return "DBSQLLiteOps";
 		}
 
-		[[nodiscard]] bool isInitialized(void) const
+		[[nodiscard]] bool isInitialized() const
 		{ 
 			return m_initialized; 
 		}
@@ -294,7 +294,7 @@ namespace TheWorld_MapManager
 			m_initialized = false;
 		}
 
-		void beginTransaction(void)
+		void beginTransaction()
 		{
 			if (!m_initialized)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DBSQLLiteOps instance not initialized!"));
@@ -414,7 +414,7 @@ namespace TheWorld_MapManager
 			return string("'") + s + string("'");
 		}
 
-		sqlite3* getConn(void)
+		sqlite3* getConn()
 		{
 			return m_conn->getConn(); 
 		}
@@ -506,7 +506,7 @@ namespace TheWorld_MapManager
 			return m_stmt; 
 		}
 
-		std::recursive_mutex& getExclusiveDBAccessMutex(void)
+		std::recursive_mutex& getExclusiveDBAccessMutex()
 		{
 			return m_conn->getExclusiveDBAccessMutex();
 		}
@@ -553,7 +553,7 @@ namespace TheWorld_MapManager
 			return rc;
 		}
 
-		void acquireLock(void)
+		void acquireLock()
 		{
 			if (m_lockAcquired)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite trying to acquire a lock recursively!"));
@@ -574,7 +574,7 @@ namespace TheWorld_MapManager
 		
 #pragma warning(push)
 #pragma warning(disable : 26110)
-		void releaseLock(void)
+		void releaseLock()
 		{
 			if (!m_lockAcquired)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite trying to release a lock not acquired!"));
@@ -594,7 +594,7 @@ namespace TheWorld_MapManager
 		}
 #pragma warning(pop)
 
-		void finalizeDB(void)
+		void finalizeDB()
 		{
 			if (getConn() != nullptr)
 				m_conn->close();
@@ -639,7 +639,7 @@ namespace TheWorld_MapManager
 			DBSQLLiteOps::setConnectionType(type);
 		}
 		
-		const char* dbFilePath(void)
+		const char* dbFilePath()
 		{
 			return m_dbFilePath.c_str(); 
 		}
@@ -648,14 +648,14 @@ namespace TheWorld_MapManager
 		{
 			return "DBSQLLite"; 
 		}
-		virtual std::recursive_mutex& getExclusiveDBAccessMutex(void);
+		virtual std::recursive_mutex& getExclusiveDBAccessMutex();
 		virtual std::string readParam(std::string paranName);
-		virtual void beginTransaction(void);
+		virtual void beginTransaction();
 		virtual void endTransaction(bool commit = true);
 		virtual int64_t addWDAndVertices(WorldDefiner* pWD, std::vector<GridVertex>& vectGridVertices);
 		virtual bool eraseWD(int64_t wdRowid);
 		virtual void updateAltitudeOfVertex(int64_t vertexRowid, float altitude);
-		virtual void clearVerticesMarkedForUpdate(void);
+		virtual void clearVerticesMarkedForUpdate();
 		virtual void getVertex(int64_t vertexRowid, GridVertex& gridVertex, int level = 0);
 		virtual void getVertex(GridVertex& gridVertex);
 		virtual void getVertices(float minX, float maxX, float minZ, float maxZ, std::vector<GridVertex>& vectGridVertices, int level = 0);
@@ -668,7 +668,7 @@ namespace TheWorld_MapManager
 		virtual std::string getQuadrantHash(float gridStep, size_t vertexPerSize, size_t level, float posX, float posZ, enum DBInterface::QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType);
 		virtual bool writeQuadrantToDB(TheWorld_Utils::MeshCacheBuffer& cache, TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData& cacheQuadrantData, std::string strBuffer, enum QuadrantVertexStoreType vertexStoreType, bool& stop);
 		virtual void readQuadrantFromDB(TheWorld_Utils::MeshCacheBuffer& cache, std::string& meshId, std::string& strBuffer, enum QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType, TheWorld_Utils::TerrainEdit& terrainEdit);
-		virtual void finalizeDB(void);
+		virtual void finalizeDB();
 		virtual void deleteUnusedFiles(float gridStepInWU, size_t numVerticesPerSize, int level);
 		virtual void importExternalQuadrants(float gridStepInWU, size_t numVerticesPerSize, int level);
 		virtual void writeExternalQuadrants(float gridStepInWU, size_t numVerticesPerSize, int level, std::map<TheWorld_Utils::QuadrantPos, TheWorld_Utils::TerrainEdit>& externalQuadrants);

@@ -68,7 +68,7 @@ namespace TheWorld_MapManager
 		m_numVerticesPerSize = numVerticesPerSize;
 	}
 	
-	MapManager::MapTextureRect::~MapTextureRect(void)
+	MapManager::MapTextureRect::~MapTextureRect()
 	{
 	}
 
@@ -165,7 +165,7 @@ namespace TheWorld_MapManager
 		return worked;
 	}
 
-	std::chrono::system_clock::time_point MapManager::MapTextureRect::getUploadedTextureTime(void)
+	std::chrono::system_clock::time_point MapManager::MapTextureRect::getUploadedTextureTime()
 	{
 		std::chrono::system_clock::time_point utcTextureLastWriteTime;
 		std::string texturePath = getTextureRectPath(m_gridStepInWU, m_numVerticesPerSize, m_mapTextureRectPos.getLevel());
@@ -301,7 +301,7 @@ namespace TheWorld_MapManager
 		}
 	}
 
-	void MapManager::staticDeinit(void)
+	void MapManager::staticDeinit()
 	{
 		MapManagerUtils::staticDeinit();
 	}
@@ -312,20 +312,20 @@ namespace TheWorld_MapManager
 		PLOG(plog::get()->getMaxSeverity()) << "Log severity changed to: " << std::to_string(sev);
 	}
 
-	std::string MapManager::getMapName(void)
+	std::string MapManager::getMapName()
 	{
 		if (s_mapName.size() == 0)
 			throw(MapManagerException(__FUNCTION__, std::string("MapManager not initialized!").c_str()));
 		return s_mapName;
 	}
 
-	float MapManager::gridStepInWU(void)
+	float MapManager::gridStepInWU()
 	{
 		if (g_gridStepInWU == 0.0f)
 			throw(MapManagerException(__FUNCTION__, std::string("MapManager not initialized!").c_str()));
 		return g_gridStepInWU;
 	}
-	enum TheWorld_Utils::MeshCacheBuffer::HeightsFormatInQuadrantBuffer MapManager::getHeightsFormatInQuadrantBuffer(void)
+	enum TheWorld_Utils::MeshCacheBuffer::HeightsFormatInQuadrantBuffer MapManager::getHeightsFormatInQuadrantBuffer()
 	{
 		return g_heightsFormatInQuadrantBuffer;
 	}
@@ -657,7 +657,7 @@ namespace TheWorld_MapManager
 		return (v2 - v1).norm();
 	}*/
 
-	void MapManager::UpdateValues(void)
+	void MapManager::UpdateValues()
 	{
 		consoleDebugUtil _consoleDebugUtil(consoleDebugMode());
 		TimerMsMapManager clock(true, consoleDebugMode());
@@ -841,7 +841,7 @@ namespace TheWorld_MapManager
 		return altitudeModifier;
 	}
 
-	int MapManager::getNumVertexMarkedForUpdate(void)
+	int MapManager::getNumVertexMarkedForUpdate()
 	{
 		DBInterface::GridVertex gridVertex;
 		vector<WorldDefiner> vectWD;
@@ -855,7 +855,7 @@ namespace TheWorld_MapManager
 		return idx;
 	}
 	
-	void MapManager::DumpDB(void)
+	void MapManager::DumpDB()
 	{
 		// RMTODO
 	}
@@ -3559,7 +3559,7 @@ namespace TheWorld_MapManager
 			return done;
 	}
 	
-	bool MapManager::uploadedMapQuadrantsOverride(void) const
+	bool MapManager::uploadedMapQuadrantsOverride() const
 	{
 		bool ret = false;
 		

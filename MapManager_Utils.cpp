@@ -59,7 +59,7 @@ namespace TheWorld_MapManager
         return tw_guid_to_string(guid);
     }
 
-    std::string getModuleLoadPath(void)
+    std::string getModuleLoadPath()
 	{
         return TheWorld_Utils::getModuleLoadPath();
 	}
@@ -87,14 +87,14 @@ namespace TheWorld_MapManager
         PLOG(plog::get()->getMaxSeverity()) << "***************";
     }
 
-    void MapManagerUtils::staticDeinit(void)
+    void MapManagerUtils::staticDeinit()
     {
         PLOG(plog::get()->getMaxSeverity()) << "*****************";
         PLOG(plog::get()->getMaxSeverity()) << "Log Terminated!";
         PLOG(plog::get()->getMaxSeverity()) << "*****************";
     }
         
-    MapManagerUtils::~MapManagerUtils(void)
+    MapManagerUtils::~MapManagerUtils()
     {
         //PLOG_INFO << "*****************";
         //PLOG_INFO << "Log Terminated!";

@@ -41,9 +41,9 @@ namespace TheWorld_MapManager
 				m_tp = tp;
 				m_timeFromTexture = timeFromTexture;
 			}
-			~TextureRectTimeCache(void) {}
+			~TextureRectTimeCache() {}
 
-			std::chrono::system_clock::time_point time_point(void)
+			std::chrono::system_clock::time_point time_point()
 			{
 				return m_tp;
 			}
@@ -61,11 +61,11 @@ namespace TheWorld_MapManager
 		{
 		public:
 			MapTextureRect(MapManager* mapManager, TheWorld_Utils::MapTextureRectPos& mapTextureRectPos, float gridStepInWU, size_t numVerticesPerSize);
-			~MapTextureRect(void);
+			~MapTextureRect();
 
 			bool saveUploadedTexture(bool& saved, std::string& utcUploadedTextureTimeStr, TheWorld_Utils::MemoryBuffer& imageBuffer);
 			bool checkMapTextureRect(TheWorld_Utils::MemoryBuffer& imageBuffer, std::chrono::system_clock::time_point& imageTime);
-			std::chrono::system_clock::time_point getUploadedTextureTime(void);
+			std::chrono::system_clock::time_point getUploadedTextureTime();
 
 		private:
 			std::string getTextureRectDirPath(float gridStepInWU, size_t numVerticesPerSize, size_t level, bool createDir = true);
@@ -152,7 +152,7 @@ namespace TheWorld_MapManager
 				return *this;
 			}
 
-			[[nodiscard]] bool initialized(void) const
+			[[nodiscard]] bool initialized() const
 			{
 				return m_initialized;
 			}
@@ -172,7 +172,7 @@ namespace TheWorld_MapManager
 		class FlatGridPoint
 		{
 		public:
-			FlatGridPoint(void) : x(0.0f), z(0.0f) {}
+			FlatGridPoint() : x(0.0f), z(0.0f) {}
 			FlatGridPoint(float _x, float _z)
 			{
 				this->x = _x;	this->z = _z; 
@@ -232,7 +232,7 @@ namespace TheWorld_MapManager
 				else
 					return false;
 			}
-			[[nodiscard]] float getAltitude(void) const
+			[[nodiscard]] float getAltitude() const
 			{
 				return m_altitude; 
 			};
@@ -286,7 +286,7 @@ namespace TheWorld_MapManager
 		THEWORLD_API MapManager(/*const char* logPath = NULL, plog::Severity sev = plog::Severity::none, plog::IAppender* appender = nullptr,*/ char* configFileName = nullptr, bool multiThreadEnvironment = false);
 		THEWORLD_API ~MapManager();
 		THEWORLD_API static void staticInit(const char* logPath, plog::Severity sev, plog::IAppender* appender = nullptr, bool multiThreadEnvironment = true/* every thread is provided with its own DB connection associated to the thread::id*/);
-		THEWORLD_API static void staticDeinit(void);
+		THEWORLD_API static void staticDeinit();
 		virtual const char* classname() 
 		{
 			return "MapManager"; 
@@ -303,11 +303,11 @@ namespace TheWorld_MapManager
 			if (m_DBInterface)
 				m_DBInterface->consoleDebugMode(b);
 		};
-		[[nodiscard]] bool consoleDebugMode(void) const
+		[[nodiscard]] bool consoleDebugMode() const
 		{
 			return m_consoleDebugMode; 
 		}
-		[[nodiscard]] bool instrumented(void)  const
+		[[nodiscard]] bool instrumented()  const
 		{
 			return m_instrumented; 
 		};
@@ -316,17 +316,17 @@ namespace TheWorld_MapManager
 		THEWORLD_API bool eraseWD(WorldDefiner& WD);
 		THEWORLD_API bool eraseWD(float posX, float posZ, int level, WDType type);
 		THEWORLD_API bool eraseWD(int64_t wdRowid);
-		THEWORLD_API int getNumVertexMarkedForUpdate(void);
+		THEWORLD_API int getNumVertexMarkedForUpdate();
 		THEWORLD_API void LoadGISMap(const char* fileInput, bool writeReport, float metersInWU = 1.0, int level = 0);
-		THEWORLD_API void DumpDB(void);
-		THEWORLD_API void UpdateValues(void);
-		THEWORLD_API void finalizeDB(void)
+		THEWORLD_API void DumpDB();
+		THEWORLD_API void UpdateValues();
+		THEWORLD_API void finalizeDB()
 		{
 			if (m_DBInterface) m_DBInterface->finalizeDB();
 		}
-		THEWORLD_API std::string getMapName(void);
-		THEWORLD_API float gridStepInWU(void);
-		THEWORLD_API enum TheWorld_Utils::MeshCacheBuffer::HeightsFormatInQuadrantBuffer getHeightsFormatInQuadrantBuffer(void);
+		THEWORLD_API std::string getMapName();
+		THEWORLD_API float gridStepInWU();
+		THEWORLD_API enum TheWorld_Utils::MeshCacheBuffer::HeightsFormatInQuadrantBuffer getHeightsFormatInQuadrantBuffer();
 		THEWORLD_API std::string getGroundJson(std::chrono::system_clock::time_point& groundJsonUtc);
 
 		enum class anchorType
@@ -357,7 +357,7 @@ namespace TheWorld_MapManager
 		//THEWORLD_API void getPatches(float anchorX, float anchorZ, anchorType type, float size, vector<GridPatch>& patches, int& numPatchX, int& numPatchZ, float& gridStepInWU, int level = 0);
 		THEWORLD_API float calcPreviousCoordOnTheGridInWUs(float coordInWUs);
 		THEWORLD_API float calcNextCoordOnTheGridInWUs(float coordInWUs);
-		std::string getCacheDir(void)
+		std::string getCacheDir()
 		{
 			return m_DBInterface->dataPath();
 		}
@@ -380,14 +380,14 @@ namespace TheWorld_MapManager
 		void DecimalDegreesToDegreesMinutesSeconds(double decimalDegrees, int& degrees, int& minutes, double& seconds);
 		//float getDistance(Vector3f v1, Vector3f v2);
 		static float interpolateAltitude(vector<DBInterface::GridVertex>& vectGridVertex, FlatGridPoint& pos);
-		std::string getDataPath(void) 
+		std::string getDataPath()
 		{
 			return m_dataPath; 
 		}
 		std::chrono::system_clock::time_point lastMapQuadrantsOverrideUpload(int numVerticesPerSize, int level);
 		void uploadedMapQuadrantsOverride(bool b, int numVerticesPerSize, int level);
 		bool safeResetUploadedMapQuadrantsOverride(std::chrono::system_clock::time_point previousUploadTime, int numVerticesPerSize, int level);
-		[[nodiscard]] bool uploadedMapQuadrantsOverride(void) const;
+		[[nodiscard]] bool uploadedMapQuadrantsOverride() const;
 
 	private:
 		static DBInterface::DBType s_dbt;
