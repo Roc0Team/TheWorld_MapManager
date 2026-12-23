@@ -152,7 +152,7 @@ namespace TheWorld_MapManager
 				return *this;
 			}
 
-			bool initialized(void) const
+			[[nodiscard]] bool initialized(void) const
 			{
 				return m_initialized;
 			}
@@ -232,7 +232,7 @@ namespace TheWorld_MapManager
 				else
 					return false;
 			}
-			float getAltitude(void) const
+			[[nodiscard]] float getAltitude(void) const
 			{
 				return m_altitude; 
 			};
@@ -303,11 +303,11 @@ namespace TheWorld_MapManager
 			if (m_DBInterface)
 				m_DBInterface->consoleDebugMode(b);
 		};
-		bool consoleDebugMode(void) const
+		[[nodiscard]] bool consoleDebugMode(void) const
 		{
 			return m_consoleDebugMode; 
 		}
-		bool instrumented(void)  const
+		[[nodiscard]] bool instrumented(void)  const
 		{
 			return m_instrumented; 
 		};
@@ -387,7 +387,7 @@ namespace TheWorld_MapManager
 		std::chrono::system_clock::time_point lastMapQuadrantsOverrideUpload(int numVerticesPerSize, int level);
 		void uploadedMapQuadrantsOverride(bool b, int numVerticesPerSize, int level);
 		bool safeResetUploadedMapQuadrantsOverride(std::chrono::system_clock::time_point previousUploadTime, int numVerticesPerSize, int level);
-		bool uploadedMapQuadrantsOverride(void) const;
+		[[nodiscard]] bool uploadedMapQuadrantsOverride(void) const;
 
 	private:
 		static DBInterface::DBType s_dbt;

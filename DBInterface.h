@@ -76,7 +76,7 @@ namespace TheWorld_MapManager
 		{
 			m_consoleDebugMode = b; 
 		};
-		bool consoleDebugMode(void) const
+		[[nodiscard]] bool consoleDebugMode(void) const
 		{
 			return m_consoleDebugMode; 
 		}
@@ -216,91 +216,91 @@ namespace TheWorld_MapManager
 				m_globalMapB = globalMapB;
 			}
 
-			float posX(void) const
+			[[nodiscard]] float posX(void) const
 			{
 				return m_posX; 
 			}
-			float altitude(void) const
+			[[nodiscard]] float altitude(void) const
 			{
 				return m_altitude; 
 			}
-			float posZ(void) const
+			[[nodiscard]] float posZ(void) const
 			{
 				return m_posZ; 
 			}
-			float radius(void) const
+			[[nodiscard]] float radius(void) const
 			{
 				return m_radius; 
 			}
-			float azimuth(void) const
+			[[nodiscard]] float azimuth(void) const
 			{
 				return m_azimuth; 
 			}
-			int level(void) const
+			[[nodiscard]] int level(void) const
 			{
 				return m_level; 
 			}
-			float initialAltitude(void) const
+			[[nodiscard]] float initialAltitude(void) const
 			{
 				return m_initialAltitude; 
 			}
-			int64_t rowid(void) const
+			[[nodiscard]] int64_t rowid(void) const
 			{
 				return m_rowid; 
 			}
-			float normX(void) const
+			[[nodiscard]] float normX(void) const
 			{
 				return m_normX;
 			}
-			float normY(void) const
+			[[nodiscard]] float normY(void) const
 			{
 				return m_normY;
 			}
-			float normZ(void) const
+			[[nodiscard]] float normZ(void) const
 			{
 				return m_normZ;
 			}
-			int colorR(void) const
+			[[nodiscard]] int colorR(void) const
 			{
 				return m_colorR;
 			}
-			int colorG(void) const
+			[[nodiscard]] int colorG(void) const
 			{
 				return m_colorG;
 			}
-			int colorB(void) const
+			[[nodiscard]] int colorB(void) const
 			{
 				return m_colorB;
 			}
-			int colorA(void) const
+			[[nodiscard]] int colorA(void) const
 			{
 				return m_colorA;
 			}
-			int lowElevationTexAmount(void) const
+			[[nodiscard]] int lowElevationTexAmount(void) const
 			{
 				return m_lowElevationTexAmount;
 			}
-			int highElevationTexAmount(void) const
+			[[nodiscard]] int highElevationTexAmount(void) const
 			{
 				return m_highElevationTexAmount;
 			}
-			int dirtTexAmount(void) const
+			[[nodiscard]] int dirtTexAmount(void) const
 			{
 				return m_dirtTexAmount;
 			}
-			int rocksTexAmount(void) const
+			[[nodiscard]] int rocksTexAmount(void) const
 			{
 				return m_rocksTexAmount;
 			}
-			int globalMapR(void) const
+			[[nodiscard]] int globalMapR(void) const
 			{
 				return m_globalMapR;
 			}
-			int globalMapG(void) const
+			[[nodiscard]] int globalMapG(void) const
 			{
 				return m_globalMapG;
 			}
-			int globalMapB(void) const
+			[[nodiscard]] int globalMapB(void) const
 			{
 				return m_globalMapB;
 			}

@@ -59,14 +59,14 @@ namespace TheWorld_MapManager
 		}
 
 		template <class TT = TimeT>
-		TT duration() const {
+		[[nodiscard]] TT duration() const {
 			Expects(_end != timep_t{} && "toc before reporting");
 			//assert(_end != timep_t{} && "toc before reporting");
 			return std::chrono::duration_cast<TT>(_end - _start);
 		}
 
 		template <class TT = TimeT>
-		TT partialDuration() const {
+		[[nodiscard]] TT partialDuration() const {
 			return std::chrono::duration_cast<TT>(ClockT::now() - _start);
 		}
 
