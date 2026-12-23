@@ -47,7 +47,7 @@ namespace TheWorld_MapManager
 			{
 				return m_tp;
 			}
-			bool timeFromTexture()
+			[[nodiscard]] bool timeFromTexture() const
 			{
 				return m_timeFromTexture;
 			}

@@ -40,9 +40,9 @@ namespace TheWorld_MapManager
 				}
 			}
 		};
-		THEWORLD_API ~MapManagerException() {};
+		THEWORLD_API ~MapManagerException() override {};
 
-		[[nodiscard]] const char* what() const throw ()
+		[[nodiscard]] const char* what() const throw () override
 		{
 			return m_message.c_str();
 		}

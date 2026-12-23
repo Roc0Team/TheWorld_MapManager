@@ -644,37 +644,37 @@ namespace TheWorld_MapManager
 			return m_dbFilePath.c_str(); 
 		}
 
-		virtual const char* classname()
+		const char* classname() override
 		{
 			return "DBSQLLite"; 
 		}
 		virtual std::recursive_mutex& getExclusiveDBAccessMutex();
-		virtual std::string readParam(std::string paranName);
-		virtual void beginTransaction();
-		virtual void endTransaction(bool commit = true);
-		virtual int64_t addWDAndVertices(WorldDefiner* pWD, std::vector<GridVertex>& vectGridVertices);
-		virtual bool eraseWD(int64_t wdRowid);
-		virtual void updateAltitudeOfVertex(int64_t vertexRowid, float altitude);
-		virtual void clearVerticesMarkedForUpdate();
-		virtual void getVertex(int64_t vertexRowid, GridVertex& gridVertex, int level = 0);
-		virtual void getVertex(GridVertex& gridVertex);
-		virtual void getVertices(float minX, float maxX, float minZ, float maxZ, std::vector<GridVertex>& vectGridVertices, int level = 0);
-		virtual size_t eraseVertices(float minX, float maxX, float minZ, float maxZ, int level = 0);
-		virtual bool getWD(float posX, float posZ, int level, WDType type, WorldDefiner& WD);
-		virtual bool getWD(int64_t wdRowid, WorldDefiner& WD);
-		virtual void getWDRowIdForVertex(int64_t vertexRowid, std::vector<int64_t>& vectWDRowId);
-		virtual bool getFirstModfiedVertex(GridVertex& gridVertex, std::vector<WorldDefiner>& vectWD);
-		virtual bool getNextModfiedVertex(GridVertex& gridVertex, std::vector<WorldDefiner>& vectWD);
-		virtual std::string getQuadrantHash(float gridStep, size_t vertexPerSize, size_t level, float posX, float posZ, enum DBInterface::QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType);
-		virtual bool writeQuadrantToDB(TheWorld_Utils::MeshCacheBuffer& cache, TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData& cacheQuadrantData, std::string strBuffer, enum QuadrantVertexStoreType vertexStoreType, bool& stop);
-		virtual void readQuadrantFromDB(TheWorld_Utils::MeshCacheBuffer& cache, std::string& meshId, std::string& strBuffer, enum QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType, TheWorld_Utils::TerrainEdit& terrainEdit);
-		virtual void finalizeDB();
-		virtual void deleteUnusedFiles(float gridStepInWU, size_t numVerticesPerSize, int level);
-		virtual void importExternalQuadrants(float gridStepInWU, size_t numVerticesPerSize, int level);
-		virtual void writeExternalQuadrants(float gridStepInWU, size_t numVerticesPerSize, int level, std::map<TheWorld_Utils::QuadrantPos, TheWorld_Utils::TerrainEdit>& externalQuadrants);
-		virtual void getAllQuadrants(std::string _cacheDir, std::string mapName, float gridStepInWU, size_t numVerticesPerSize, int level, std::map<TheWorld_Utils::QuadrantPos, TheWorld_Utils::MeshCacheBuffer>& vectDiskCache, std::time_t& fromFileTimeType);
-		virtual std::chrono::system_clock::time_point getTextureRectTime(TheWorld_Utils::MapTextureRectPos& textureRectPos, size_t numVerticesPerSize, float gridStepInWU);
-		virtual void setTextureRectTime(std::chrono::system_clock::time_point textureRectTime, TheWorld_Utils::MapTextureRectPos& textureRectPos, size_t numVerticesPerSize, float gridStepInWU);
+		std::string readParam(std::string paranName) override;
+		void beginTransaction() override;
+		void endTransaction(bool commit = true) override;
+		int64_t addWDAndVertices(WorldDefiner* pWD, std::vector<GridVertex>& vectGridVertices) override;
+		bool eraseWD(int64_t wdRowid) override;
+		void updateAltitudeOfVertex(int64_t vertexRowid, float altitude) override;
+		void clearVerticesMarkedForUpdate() override;
+		void getVertex(int64_t vertexRowid, GridVertex& gridVertex, int level = 0) override;
+		void getVertex(GridVertex& gridVertex) override;
+		void getVertices(float minX, float maxX, float minZ, float maxZ, std::vector<GridVertex>& vectGridVertices, int level = 0) override;
+		size_t eraseVertices(float minX, float maxX, float minZ, float maxZ, int level = 0) override;
+		bool getWD(float posX, float posZ, int level, WDType type, WorldDefiner& WD) override;
+		bool getWD(int64_t wdRowid, WorldDefiner& WD) override;
+		void getWDRowIdForVertex(int64_t vertexRowid, std::vector<int64_t>& vectWDRowId) override;
+		bool getFirstModfiedVertex(GridVertex& gridVertex, std::vector<WorldDefiner>& vectWD) override;
+		bool getNextModfiedVertex(GridVertex& gridVertex, std::vector<WorldDefiner>& vectWD) override;
+		std::string getQuadrantHash(float gridStep, size_t vertexPerSize, size_t level, float posX, float posZ, enum DBInterface::QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType) override;
+		bool writeQuadrantToDB(TheWorld_Utils::MeshCacheBuffer& cache, TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData& cacheQuadrantData, std::string strBuffer, enum QuadrantVertexStoreType vertexStoreType, bool& stop) override;
+		void readQuadrantFromDB(TheWorld_Utils::MeshCacheBuffer& cache, std::string& meshId, std::string& strBuffer, enum QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType, TheWorld_Utils::TerrainEdit& terrainEdit) override;
+		void finalizeDB() override;
+		void deleteUnusedFiles(float gridStepInWU, size_t numVerticesPerSize, int level) override;
+		void importExternalQuadrants(float gridStepInWU, size_t numVerticesPerSize, int level) override;
+		void writeExternalQuadrants(float gridStepInWU, size_t numVerticesPerSize, int level, std::map<TheWorld_Utils::QuadrantPos, TheWorld_Utils::TerrainEdit>& externalQuadrants) override;
+		void getAllQuadrants(std::string _cacheDir, std::string mapName, float gridStepInWU, size_t numVerticesPerSize, int level, std::map<TheWorld_Utils::QuadrantPos, TheWorld_Utils::MeshCacheBuffer>& vectDiskCache, std::time_t& fromFileTimeType) override;
+		std::chrono::system_clock::time_point getTextureRectTime(TheWorld_Utils::MapTextureRectPos& textureRectPos, size_t numVerticesPerSize, float gridStepInWU) override;
+		void setTextureRectTime(std::chrono::system_clock::time_point textureRectTime, TheWorld_Utils::MapTextureRectPos& textureRectPos, size_t numVerticesPerSize, float gridStepInWU) override;
 
 	private:
 		float getDistance(float x1, float y1, float x2, float y2)
