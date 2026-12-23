@@ -43,7 +43,7 @@ namespace TheWorld_MapManager
 			}
 			~TextureRectTimeCache() {}
 
-			std::chrono::system_clock::time_point time_point()
+			[[nodiscard]] std::chrono::system_clock::time_point time_point() const
 			{
 				return m_tp;
 			}
@@ -63,13 +63,13 @@ namespace TheWorld_MapManager
 			MapTextureRect(MapManager* mapManager, TheWorld_Utils::MapTextureRectPos& mapTextureRectPos, float gridStepInWU, size_t numVerticesPerSize);
 			~MapTextureRect();
 
-			bool saveUploadedTexture(bool& saved, std::string& utcUploadedTextureTimeStr, TheWorld_Utils::MemoryBuffer& imageBuffer);
-			bool checkMapTextureRect(TheWorld_Utils::MemoryBuffer& imageBuffer, std::chrono::system_clock::time_point& imageTime);
-			std::chrono::system_clock::time_point getUploadedTextureTime();
+			bool saveUploadedTexture(bool& saved, std::string& utcUploadedTextureTimeStr, TheWorld_Utils::MemoryBuffer& imageBuffer) const;
+			bool checkMapTextureRect(TheWorld_Utils::MemoryBuffer& imageBuffer, std::chrono::system_clock::time_point& imageTime) const;
+			[[nodiscard]] std::chrono::system_clock::time_point getUploadedTextureTime() const;
 
 		private:
-			std::string getTextureRectDirPath(float gridStepInWU, size_t numVerticesPerSize, size_t level, bool createDir = true);
-			std::string getTextureRectPath(float gridStepInWU, size_t numVerticesPerSize, size_t level, bool createDir = true);
+			[[nodiscard]] std::string getTextureRectDirPath(float gridStepInWU, size_t numVerticesPerSize, size_t level, bool createDir = true) const;
+			[[nodiscard]] std::string getTextureRectPath(float gridStepInWU, size_t numVerticesPerSize, size_t level, bool createDir = true) const;
 
 		private:
 			MapManager* m_mapManager = nullptr;
@@ -313,14 +313,14 @@ namespace TheWorld_MapManager
 		};
 
 		THEWORLD_API int64_t addWD(WorldDefiner& WD);
-		THEWORLD_API bool eraseWD(WorldDefiner& WD);
-		THEWORLD_API bool eraseWD(float posX, float posZ, int level, WDType type);
-		THEWORLD_API bool eraseWD(int64_t wdRowid);
-		THEWORLD_API int getNumVertexMarkedForUpdate();
+		THEWORLD_API bool eraseWD(WorldDefiner& WD) const;
+		[[nodiscard]] THEWORLD_API bool eraseWD(float posX, float posZ, int level, WDType type) const;
+		[[nodiscard]] THEWORLD_API bool eraseWD(int64_t wdRowid) const;
+		[[nodiscard]] THEWORLD_API int getNumVertexMarkedForUpdate() const;
 		THEWORLD_API void LoadGISMap(const char* fileInput, bool writeReport, float metersInWU = 1.0, int level = 0);
 		THEWORLD_API void DumpDB();
 		THEWORLD_API void UpdateValues();
-		THEWORLD_API void finalizeDB()
+		THEWORLD_API void finalizeDB() const
 		{
 			if (m_DBInterface) m_DBInterface->finalizeDB();
 		}
@@ -350,14 +350,14 @@ namespace TheWorld_MapManager
 		THEWORLD_API void uploadMapTextureRects(bool isInEditor, bool inGameEditMode, size_t numVerticesPerSize, float gridStepInWU, std::string& mapTextureRects, std::string& replyMapTextureRects);
 		THEWORLD_API void checkMapTextureRects(bool isInEditor, bool inGameEditMode, size_t numVerticesPerSize, float gridStepInWU, std::string& mapTextureRects, std::string& replyMapTextureRects);
 		THEWORLD_API void stopAlignDiskCacheAndDBTask(size_t numVerticesPerSize, int level);
-		THEWORLD_API bool writeDiskCacheToDB(TheWorld_Utils::MeshCacheBuffer& cache, bool& stop, bool writeCompactVerticesToDB);
+		THEWORLD_API bool writeDiskCacheToDB(TheWorld_Utils::MeshCacheBuffer& cache, bool& stop, bool writeCompactVerticesToDB) const;
 		THEWORLD_API bool writeWorkDiskCacheFromDB(TheWorld_Utils::MeshCacheBuffer& cache, bool& stop);
 		THEWORLD_API void uploadCacheBuffer(float lowerXGridVertex, float lowerZGridVertex, int numVerticesPerSize, float& gridStepInWU, int level, std::string& meshBuffer, bool& refreshRequired, int32_t numQuadrantsPerSize, float quadrantGlobalSize, float quadrantWorldSize, bool regenOnServer);
 		THEWORLD_API void uploadMapQuadrantOverrides(bool isInEditor, int numVerticesPerSize, float& gridStepInWU, int level, std::string& buffer);
 		//THEWORLD_API void getPatches(float anchorX, float anchorZ, anchorType type, float size, vector<GridPatch>& patches, int& numPatchX, int& numPatchZ, float& gridStepInWU, int level = 0);
 		THEWORLD_API float calcPreviousCoordOnTheGridInWUs(float coordInWUs);
 		THEWORLD_API float calcNextCoordOnTheGridInWUs(float coordInWUs);
-		std::string getCacheDir()
+		[[nodiscard]] std::string getCacheDir() const
 		{
 			return m_DBInterface->dataPath();
 		}
