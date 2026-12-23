@@ -1,9 +1,7 @@
-#include "pch.h"
 
 #define _USE_MATH_DEFINES // for C++
 
 #include "WorldDefiner.h"
-#include "MapManagerException.h"
 
 namespace TheWorld_MapManager
 {

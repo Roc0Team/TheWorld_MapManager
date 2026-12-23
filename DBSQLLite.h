@@ -4,6 +4,7 @@
 #include "DBInterface.h"
 #include "sqlite3.h"
 #include "MapManagerException.h"
+#include "MapManager_Utils.h"
 
 #include <string>
 #include <memory>
@@ -21,7 +22,7 @@ namespace TheWorld_MapManager
 	public:
 		DBSQLLiteConn()
 		{
-			m_pDB = NULL;
+			m_pDB = nullptr;
 		}
 		
 		~DBSQLLiteConn()
@@ -40,10 +41,10 @@ namespace TheWorld_MapManager
 
 			if (strlen(m_dbFilePath.c_str()) == 0)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB path is NULL!"));
-			if (m_pDB != NULL)
+			if (m_pDB != nullptr)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB already opened!"));
 
-			int rc = sqlite3_open_v2(m_dbFilePath.c_str(), &m_pDB, SQLITE_OPEN_READWRITE /*| SQLITE_OPEN_FULLMUTEX*/, NULL);
+			int rc = sqlite3_open_v2(m_dbFilePath.c_str(), &m_pDB, SQLITE_OPEN_READWRITE /*| SQLITE_OPEN_FULLMUTEX*/, nullptr);
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB open failed!", sqlite3_errmsg(m_pDB), rc));
 			//PLOG_DEBUG << "DB Opened " << m_dbFilePath;
@@ -55,19 +56,19 @@ namespace TheWorld_MapManager
 
 		void close()
 		{
-			if (m_pDB == NULL)
+			if (m_pDB == nullptr)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB not opened!"));
 
 			int rc = sqlite3_close_v2(m_pDB);
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB close failed!", sqlite3_errmsg(m_pDB), rc));
 
-			m_pDB = NULL;
+			m_pDB = nullptr;
 		}
 
 		bool isOpened()
 		{
-			return (m_pDB != NULL); 
+			return (m_pDB != nullptr);
 		}
 
 		sqlite3* getConn()
@@ -210,7 +211,7 @@ namespace TheWorld_MapManager
 			m_conn = nullptr;
 			m_connType = s_connType;
 			m_lockAcquired = false;
-			m_stmt = NULL;
+			m_stmt = nullptr;
 			m_transactionOpened = false;
 			m_dbFilePath = dbFilePath;
 		}
@@ -220,7 +221,7 @@ namespace TheWorld_MapManager
 			m_conn = nullptr;
 			m_connType = s_connType;
 			m_lockAcquired = false;
-			m_stmt = NULL;
+			m_stmt = nullptr;
 			m_transactionOpened = false;
 		}
 		~DBSQLLiteOps()
@@ -231,7 +232,7 @@ namespace TheWorld_MapManager
 			if (m_stmt)
 			{
 				sqlite3_finalize(m_stmt);
-				m_stmt = NULL;
+				m_stmt = nullptr;
 			}
 
 			if (m_transactionOpened)
@@ -300,7 +301,7 @@ namespace TheWorld_MapManager
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DBSQLLiteOps instance not initialized!"));
 
 			sqlite3* db = getConn();
-			if (db == NULL)
+			if (db == nullptr)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB not opened!"));
 
 			m_conn->acquireExclusiveAccessToDB();
@@ -310,7 +311,7 @@ namespace TheWorld_MapManager
 			while (true)
 			{
 				acquireLock();
-				int rc = sqlite3_exec(db, "BEGIN IMMEDIATE TRANSACTION;", NULL, NULL, NULL);
+				int rc = sqlite3_exec(db, "BEGIN IMMEDIATE TRANSACTION;", nullptr, nullptr, nullptr);
 				releaseLock();
 				if (rc != SQLITE_OK && rc != SQLITE_BUSY)
 				{
@@ -430,11 +431,11 @@ namespace TheWorld_MapManager
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DBSQLLiteOps instance not initialized!"));
 
 			sqlite3* db = getConn();
-			if (db == NULL)
+			if (db == nullptr)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB not opened!"));
 
 			if (stmt == nullptr)
-				if (m_stmt != NULL)
+				if (m_stmt != nullptr)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite trying to prepare a statement not finalized!"));
 
 			std::recursive_mutex& exclusiveDBAccessMutex = m_conn->getExclusiveDBAccessMutex();
@@ -471,7 +472,7 @@ namespace TheWorld_MapManager
 			if (!m_initialized)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DBSQLLiteOps instance not initialized!"));
 			if (stmt == nullptr)
-				if (m_stmt == NULL)
+				if (m_stmt == nullptr)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite trying to finalize a statement not prepared!"));
 
 			std::recursive_mutex& exclusiveDBAccessMutex = m_conn->getExclusiveDBAccessMutex();
@@ -496,7 +497,7 @@ namespace TheWorld_MapManager
 
 			if (stmt == nullptr)
 			{
-				m_stmt = NULL;
+				m_stmt = nullptr;
 				m_preparedStmtSQL.clear();
 			}
 		}

@@ -1,7 +1,6 @@
-#include "pch.h"
 
-#include "json/json.h"
-#include <iostream>
+#include "json/value.h"
+#include "json/reader.h"
 #include <fstream>
 #include <string>
 
@@ -98,7 +97,7 @@ namespace TheWorld_MapManager
 		/*
 		* Initialize DB operations
 		*/
-		DBSQLLiteOps* dbOps = NULL;
+		DBSQLLiteOps* dbOps = nullptr;
 		DBSQLLiteOps temporarydbOps(dbFilePath());
 		bool endTransactionRequired = true;
 		if (m_dbOpsInternalTransaction.isTransactionOpened())
@@ -133,7 +132,7 @@ namespace TheWorld_MapManager
 				+ "," + std::to_string((int)pWD->getFunctionType())
 				+ ");";
 			dbOps->acquireLock();
-			int rc = sqlite3_exec(dbOps->getConn(), sql.c_str(), NULL, NULL, NULL);
+			int rc = sqlite3_exec(dbOps->getConn(), sql.c_str(), nullptr, nullptr, nullptr);
 			WDRowID = sqlite3_last_insert_rowid(dbOps->getConn());
 			dbOps->releaseLock();
 			if (rc != SQLITE_OK && rc != SQLITE_CONSTRAINT)
@@ -362,7 +361,7 @@ namespace TheWorld_MapManager
 		/*
 		* Initialize DB operations
 		*/
-		DBSQLLiteOps* dbOps = NULL;
+		DBSQLLiteOps* dbOps = nullptr;
 		DBSQLLiteOps temporarydbOps(dbFilePath());
 		bool endTransactionRequired = true;
 		if (m_dbOpsInternalTransaction.isTransactionOpened())
@@ -502,7 +501,7 @@ namespace TheWorld_MapManager
 		/*
 		* Initialize DB operations
 		*/
-		DBSQLLiteOps* dbOps = NULL;
+		DBSQLLiteOps* dbOps = nullptr;
 		DBSQLLiteOps temporarydbOps(dbFilePath());
 		bool endTransactionRequired = true;
 		if (m_dbOpsInternalTransaction.isTransactionOpened())
@@ -546,7 +545,7 @@ namespace TheWorld_MapManager
 		/*
 		* Initialize DB operations
 		*/
-		DBSQLLiteOps* dbOps = NULL;
+		DBSQLLiteOps* dbOps = nullptr;
 		DBSQLLiteOps temporarydbOps(dbFilePath());
 		bool endTransactionRequired = true;
 		if (m_dbOpsInternalTransaction.isTransactionOpened())
@@ -669,7 +668,7 @@ namespace TheWorld_MapManager
 
 	size_t DBSQLLite::eraseVertices(float minX, float maxX, float minZ, float maxZ, int level)
 	{
-		DBSQLLiteOps* dbOps = NULL;
+		DBSQLLiteOps* dbOps = nullptr;
 		DBSQLLiteOps temporarydbOps(dbFilePath());
 		bool endTransactionRequired = true;
 		if (m_dbOpsInternalTransaction.isTransactionOpened())
@@ -857,7 +856,7 @@ namespace TheWorld_MapManager
 		if (!m_dbOpsIterationModifiedVertices.isInitialized())
 			m_dbOpsIterationModifiedVertices.init(dbFilePath());
 
-		if (m_dbOpsIterationModifiedVertices.getStmt() != NULL)
+		if (m_dbOpsIterationModifiedVertices.getStmt() != nullptr)
 			m_dbOpsIterationModifiedVertices.finalizeStmt();
 
 		m_iteratedModifiedVerticesMap.clear();
@@ -903,7 +902,7 @@ namespace TheWorld_MapManager
 		if (!m_dbOpsIterationModifiedVertices.isInitialized())
 			throw(MapManagerExceptionDBException(__FUNCTION__, "getFirstModfiedVertex not executed!"));
 
-		if (m_dbOpsIterationModifiedVertices.getStmt() == NULL)
+		if (m_dbOpsIterationModifiedVertices.getStmt() == nullptr)
 			throw(MapManagerExceptionDBException(__FUNCTION__, "getFirstModfiedVertex not executed!"));
 
 		m_dbOpsIterationModifiedVertices.acquireLock();
@@ -1011,7 +1010,7 @@ namespace TheWorld_MapManager
 		size_t startIdxX = 0, startIdxZ = 0;
 		
 		// INSERT / UPDATE Quadrant
-		if (hash.size() == 0)
+		if (hash.empty())
 		{
 			eraseOldHash = true;
 
@@ -1051,7 +1050,7 @@ namespace TheWorld_MapManager
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind Quadrant.PosZEnd failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
-			std::string str_status = cacheQuadrantData.heights32Buffer->size() > 0 ? "L" : "E";
+			std::string str_status = !cacheQuadrantData.heights32Buffer->empty() ? "L" : "E";
 			rc = sqlite3_bind_text(dbOps->getStmt(), 8, str_status.c_str(), -1, SQLITE_TRANSIENT);
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind Quadrant.Status failed!", sqlite3_errmsg(dbOps->getConn()), rc));
@@ -1082,7 +1081,7 @@ namespace TheWorld_MapManager
 			sql = dbOps->completeSQL(sql1.c_str(), to_string(gridStep).c_str(), to_string(vertexPerSize).c_str(), to_string(level).c_str(), to_string(quadPosX).c_str(), to_string(quadPosZ).c_str());
 			dbOps->prepareStmt(sql.c_str());
 
-			std::string str_status = cacheQuadrantData.heights32Buffer->size() > 0 ? "L" : "E";
+			std::string str_status = !cacheQuadrantData.heights32Buffer->empty() ? "L" : "E";
 			rc = sqlite3_bind_text(dbOps->getStmt(), 1, str_status.c_str(), -1, SQLITE_TRANSIENT);
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind Quadrant.Status failed!", sqlite3_errmsg(dbOps->getConn()), rc));
@@ -1157,7 +1156,7 @@ namespace TheWorld_MapManager
 		}
 
 		// if empty quadrant erase old data
-		if (_vertexStoreType == QuadrantVertexStoreType::Compact && strBuffer.size() == 0)
+		if (_vertexStoreType == QuadrantVertexStoreType::Compact && strBuffer.empty())
 		{
 			sql = "DELETE FROM QuadrantDataCompact WHERE Hash = ?;";
 			dbOps->prepareStmt(sql.c_str());
@@ -1171,17 +1170,17 @@ namespace TheWorld_MapManager
 
 		}
 
-		if (_vertexStoreType == QuadrantVertexStoreType::eXtended && cacheQuadrantData.heights32Buffer->size() == 0)
+		if (_vertexStoreType == QuadrantVertexStoreType::eXtended && cacheQuadrantData.heights32Buffer->empty())
 		{
 			eraseVertices(quadPosX, quadEndPosX, quadPosZ, quadEndPosZ, level);
 		}
 			
-		if ( (_vertexStoreType == QuadrantVertexStoreType::Compact && strBuffer.size() > 0)
-			|| (_vertexStoreType == QuadrantVertexStoreType::eXtended && cacheQuadrantData.heights32Buffer->size() > 0) )
+		if ( (_vertexStoreType == QuadrantVertexStoreType::Compact && !strBuffer.empty())
+			|| (_vertexStoreType == QuadrantVertexStoreType::eXtended && !cacheQuadrantData.heights32Buffer->empty()) )
 		{
 			// we have read QuadrantLoading to restart: if start from beginning ==> write terrainEditValues and start loading GridVertex else continue loading gridvertex
 
-			if (cacheQuadrantData.terrainEditValues->size() > 0)
+			if (!cacheQuadrantData.terrainEditValues->empty())
 			{
 				beginTransaction();
 
@@ -1503,28 +1502,28 @@ namespace TheWorld_MapManager
 				if (cacheQuadrantData.heights32Buffer->size() != numVertices * sizeof(float))
 					throw(MapManagerExceptionWrongInput(__FUNCTION__, "heights32Buffer wrong size!"));
 
-				if (cacheQuadrantData.normalsBuffer->size() > 0 && !(cacheQuadrantData.normalsBuffer->size() == sizeof(struct TheWorld_Utils::_RGB) || cacheQuadrantData.normalsBuffer->size() == numVertices * sizeof(struct TheWorld_Utils::_RGB)))
+				if (!cacheQuadrantData.normalsBuffer->empty() && !(cacheQuadrantData.normalsBuffer->size() == sizeof(struct TheWorld_Utils::_RGB) || cacheQuadrantData.normalsBuffer->size() == numVertices * sizeof(struct TheWorld_Utils::_RGB)))
 					throw(MapManagerExceptionWrongInput(__FUNCTION__, "normalsBuffer wrong size!"));
 				bool normalMapEmpty = false;
-				if (cacheQuadrantData.normalsBuffer->size() == 0 || cacheQuadrantData.normalsBuffer->size() == sizeof(struct TheWorld_Utils::_RGB))
+				if (cacheQuadrantData.normalsBuffer->empty() || cacheQuadrantData.normalsBuffer->size() == sizeof(struct TheWorld_Utils::_RGB))
 					normalMapEmpty = true;
 
-				if (cacheQuadrantData.splatmapBuffer->size() > 0 && cacheQuadrantData.splatmapBuffer->size() != numVertices * sizeof(struct TheWorld_Utils::_RGBA))
+				if (!cacheQuadrantData.splatmapBuffer->empty() && cacheQuadrantData.splatmapBuffer->size() != numVertices * sizeof(struct TheWorld_Utils::_RGBA))
 					throw(MapManagerExceptionWrongInput(__FUNCTION__, "splatmapBuffer wrong size!"));
 				bool splatMapEmpty = false;
-				if (cacheQuadrantData.splatmapBuffer->size() == 0)
+				if (cacheQuadrantData.splatmapBuffer->empty())
 					splatMapEmpty = true;
 
-				if (cacheQuadrantData.colormapBuffer->size() > 0 && cacheQuadrantData.colormapBuffer->size() != numVertices * sizeof(struct TheWorld_Utils::_RGBA))
+				if (!cacheQuadrantData.colormapBuffer->empty() && cacheQuadrantData.colormapBuffer->size() != numVertices * sizeof(struct TheWorld_Utils::_RGBA))
 					throw(MapManagerExceptionWrongInput(__FUNCTION__, "colormapBuffer wrong size!"));
 				bool colorMapEmpty = false;
-				if (cacheQuadrantData.colormapBuffer->size() == 0)
+				if (cacheQuadrantData.colormapBuffer->empty())
 					colorMapEmpty = true;
 
-				if (cacheQuadrantData.globalmapBuffer->size() > 0 && cacheQuadrantData.globalmapBuffer->size() != numVertices * sizeof(struct TheWorld_Utils::_RGB))
+				if (!cacheQuadrantData.globalmapBuffer->empty() && cacheQuadrantData.globalmapBuffer->size() != numVertices * sizeof(struct TheWorld_Utils::_RGB))
 					throw(MapManagerExceptionWrongInput(__FUNCTION__, "globalmapBuffer wrong size!"));
 				bool globalMapEmpty = false;
-				if (cacheQuadrantData.globalmapBuffer->size() == 0)
+				if (cacheQuadrantData.globalmapBuffer->empty())
 					globalMapEmpty = true;
 
 				beginTransaction();
