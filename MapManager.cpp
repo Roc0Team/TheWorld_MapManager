@@ -71,7 +71,7 @@ namespace TheWorld_MapManager
 	{
 	}
 
-	std::string MapManager::MapTextureRect::getTextureRectDirPath(float gridStepInWU, size_t numVerticesPerSize, size_t level, bool createDir)
+	std::string MapManager::MapTextureRect::getTextureRectDirPath(float gridStepInWU, size_t numVerticesPerSize, size_t level, bool createDir) const
 	{
 		std::string cacheDir = m_mapManager->getCacheDir();
 		std::string mapName = m_mapManager->getMapName();
@@ -90,13 +90,13 @@ namespace TheWorld_MapManager
 		return textureDir;
 	}
 
-	std::string MapManager::MapTextureRect::getTextureRectPath(float gridStepInWU, size_t numVerticesPerSize, size_t level, bool createDir)
+	std::string MapManager::MapTextureRect::getTextureRectPath(float gridStepInWU, size_t numVerticesPerSize, size_t level, bool createDir) const
 	{
 		std::string texturePath = tw_path_join(getTextureRectDirPath(m_gridStepInWU, m_numVerticesPerSize, m_mapTextureRectPos.getLevel(), createDir), m_mapTextureRectPos.getName());
 		return texturePath;
 	}
 
-	bool MapManager::MapTextureRect::saveUploadedTexture(bool& saved, std::string& utcUploadedTextureTimeStr, TheWorld_Utils::MemoryBuffer& imageBuffer)
+	bool MapManager::MapTextureRect::saveUploadedTexture(bool& saved, std::string& utcUploadedTextureTimeStr, TheWorld_Utils::MemoryBuffer& imageBuffer) const
 	{
 		bool worked = true;
 		saved = false;
@@ -134,7 +134,7 @@ namespace TheWorld_MapManager
 		return worked;
 	}
 
-	bool MapManager::MapTextureRect::checkMapTextureRect(TheWorld_Utils::MemoryBuffer& imageBuffer, std::chrono::system_clock::time_point& imageTime)
+	bool MapManager::MapTextureRect::checkMapTextureRect(TheWorld_Utils::MemoryBuffer& imageBuffer, std::chrono::system_clock::time_point& imageTime) const
 	{
 		bool worked = true;
 		imageBuffer.clear();
@@ -164,7 +164,7 @@ namespace TheWorld_MapManager
 		return worked;
 	}
 
-	std::chrono::system_clock::time_point MapManager::MapTextureRect::getUploadedTextureTime()
+	std::chrono::system_clock::time_point MapManager::MapTextureRect::getUploadedTextureTime() const
 	{
 		std::chrono::system_clock::time_point utcTextureLastWriteTime;
 		std::string texturePath = getTextureRectPath(m_gridStepInWU, m_numVerticesPerSize, m_mapTextureRectPos.getLevel());
@@ -597,7 +597,7 @@ namespace TheWorld_MapManager
 		}
 	}
 
-	bool MapManager::eraseWD(int64_t wdRowid)
+	bool MapManager::eraseWD(int64_t wdRowid) const
 	{
 		consoleDebugUtil _consoleDebugUtil(consoleDebugMode());
 		TimerMsMapManager clock(true, consoleDebugMode());
@@ -612,7 +612,7 @@ namespace TheWorld_MapManager
 		return bDeleted;
 	}
 
-	bool MapManager::eraseWD(float posX, float posZ, int level, WDType type)
+	bool MapManager::eraseWD(float posX, float posZ, int level, WDType type) const
 	{
 		consoleDebugUtil _consoleDebugUtil(consoleDebugMode());
 		TimerMsMapManager clock(true, consoleDebugMode());
@@ -631,7 +631,7 @@ namespace TheWorld_MapManager
 		return bDeleted;
 	}
 
-	bool MapManager::eraseWD(WorldDefiner& WD)
+	bool MapManager::eraseWD(WorldDefiner& WD) const
 	{
 		consoleDebugUtil _consoleDebugUtil(consoleDebugMode());
 		TimerMsMapManager clock(true, consoleDebugMode());
@@ -840,7 +840,7 @@ namespace TheWorld_MapManager
 		return altitudeModifier;
 	}
 
-	int MapManager::getNumVertexMarkedForUpdate()
+	int MapManager::getNumVertexMarkedForUpdate() const
 	{
 		DBInterface::GridVertex gridVertex;
 		vector<WorldDefiner> vectWD;
@@ -1075,7 +1075,7 @@ namespace TheWorld_MapManager
 		PLOG_VERBOSE << "Uploaded Quadrant, new server hash " << cache.getCacheIdStr() << " - Previous server hash=" << TheWorld_Utils::MeshCacheBuffer::meshIdToPrint(previousServerMeshId);
 	}
 
-	bool MapManager::writeDiskCacheToDB(TheWorld_Utils::MeshCacheBuffer& cache, bool& stop, bool writeCompactVerticesToDB)
+	bool MapManager::writeDiskCacheToDB(TheWorld_Utils::MeshCacheBuffer& cache, bool& stop, bool writeCompactVerticesToDB) const
 	{
 		TheWorld_Utils::GuardProfiler profiler(std::string("writeDiskCacheToDB ") + __FUNCTION__, "ALL");
 

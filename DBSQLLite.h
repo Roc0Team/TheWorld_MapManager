@@ -66,12 +66,12 @@ namespace TheWorld_MapManager
 			m_pDB = nullptr;
 		}
 
-		bool isOpened()
+		[[nodiscard]] bool isOpened() const
 		{
 			return (m_pDB != nullptr);
 		}
 
-		sqlite3* getConn()
+		[[nodiscard]] sqlite3* getConn() const
 		{
 			return m_pDB; 
 		}
@@ -415,12 +415,12 @@ namespace TheWorld_MapManager
 			return string("'") + s + string("'");
 		}
 
-		sqlite3* getConn()
+		[[nodiscard]] sqlite3* getConn() const
 		{
 			return m_conn->getConn(); 
 		}
 
-		const char* errMsg()
+		[[nodiscard]] const char* errMsg() const
 		{
 			return sqlite3_errmsg(getConn()); 
 		}
@@ -502,12 +502,12 @@ namespace TheWorld_MapManager
 			}
 		}
 
-		sqlite3_stmt* getStmt()
+		[[nodiscard]] sqlite3_stmt* getStmt() const
 		{
 			return m_stmt; 
 		}
 
-		std::recursive_mutex& getExclusiveDBAccessMutex()
+		[[nodiscard]] std::recursive_mutex& getExclusiveDBAccessMutex() const
 		{
 			return m_conn->getExclusiveDBAccessMutex();
 		}
@@ -517,7 +517,7 @@ namespace TheWorld_MapManager
 			return m_transactionOpened; 
 		}
 
-		void resetStmt(sqlite3_stmt* stmt = nullptr)
+		void resetStmt(sqlite3_stmt* stmt = nullptr) const
 		{
 			int rc;
 			if (stmt == nullptr)
@@ -595,7 +595,7 @@ namespace TheWorld_MapManager
 		}
 #pragma warning(pop)
 
-		void finalizeDB()
+		void finalizeDB() const
 		{
 			if (getConn() != nullptr)
 				m_conn->close();
@@ -640,7 +640,7 @@ namespace TheWorld_MapManager
 			DBSQLLiteOps::setConnectionType(type);
 		}
 		
-		const char* dbFilePath()
+		[[nodiscard]] const char* dbFilePath() const
 		{
 			return m_dbFilePath.c_str(); 
 		}
