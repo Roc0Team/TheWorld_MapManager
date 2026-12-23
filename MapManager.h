@@ -209,9 +209,9 @@ namespace TheWorld_MapManager
 				m_altitude = MapManager::interpolateAltitude(gridVertex, p);
 
 				// 0 based prog of the patch on the X axis: 0 is the coord of the first patch on the X axis along the positive direction, -1 is the coord of the first patch on the X axis along the negative direction
-				m_posX = int(upperLeftGridVertex.posX() / g_gridStepInWU);
+				m_posX = static_cast<int>(upperLeftGridVertex.posX() / g_gridStepInWU);
 				// 0 based prog of the patch on the Z axis: 0 is the coord of the first patch on the Z axis along the positive direction, -1 is the coord of the first patch on the Z axis along the negative direction
-				m_posZ = int(upperLeftGridVertex.posZ() / g_gridStepInWU);
+				m_posZ = static_cast<int>(upperLeftGridVertex.posZ() / g_gridStepInWU);
 			}
 
 			// needed to use an istance of gridPoint as a key in a map (to keep the map sorted by z and by x for equal z)
@@ -380,7 +380,7 @@ namespace TheWorld_MapManager
 		void DecimalDegreesToDegreesMinutesSeconds(double decimalDegrees, int& degrees, int& minutes, double& seconds);
 		//float getDistance(Vector3f v1, Vector3f v2);
 		static float interpolateAltitude(vector<DBInterface::GridVertex>& vectGridVertex, FlatGridPoint& pos);
-		std::string getDataPath()
+		[[nodiscard]] std::string getDataPath() const
 		{
 			return m_dataPath; 
 		}

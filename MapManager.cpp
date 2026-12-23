@@ -397,7 +397,7 @@ namespace TheWorld_MapManager
 		// they are spaced by a number of WU equal to gridStepInWU (MapManager::gridStepInWU())
 		calcSquareFlatGridMinMaxToExpand(minAOEX, maxAOEX, minAOEZ, maxAOEZ, minGridPosX, maxGridPosX, minGridPosZ, maxGridPosZ, gridStepInWU);
 
-		size_t gridSize = size_t(maxGridPosX - minGridPosX + 1) * size_t(maxGridPosZ - minGridPosZ + 1);
+		size_t gridSize = static_cast<size_t>(maxGridPosX - minGridPosX + 1) * static_cast<size_t>(maxGridPosZ - minGridPosZ + 1);
 		vector<DBInterface::GridVertex> v;
 		v.resize(gridSize);
 		
@@ -414,7 +414,7 @@ namespace TheWorld_MapManager
 					assert(numVertices <= gridSize);
 				}
 
-				DBInterface::GridVertex gridVertex(float(x) * gridStepInWU, float(z) * gridStepInWU, WD.getLevel());
+				DBInterface::GridVertex gridVertex(static_cast<float>(x) * gridStepInWU, static_cast<float>(z) * gridStepInWU, WD.getLevel());
 				//v.push_back(gridVertex);
 				v[idx] = gridVertex;
 				idx++;
@@ -502,10 +502,10 @@ namespace TheWorld_MapManager
 		if (maxPosZ < maxZInWUs)
 			maxPosZ += GrowingBlockInWU;
 
-		minGridPosX = int(minPosX / gridStepInWU);
-		maxGridPosX = int(maxPosX / gridStepInWU);
-		minGridPosZ = int(minPosZ / gridStepInWU);
-		maxGridPosZ = int(maxPosZ / gridStepInWU);
+		minGridPosX = static_cast<int>(minPosX / gridStepInWU);
+		maxGridPosX = static_cast<int>(maxPosX / gridStepInWU);
+		minGridPosZ = static_cast<int>(minPosZ / gridStepInWU);
+		maxGridPosZ = static_cast<int>(maxPosZ / gridStepInWU);
 	}
 	
 	// return a square grid as a vector of GridPoint stepped by gridStepInWU (MapManager::gridStepInWU()) which is in size numPointX x numPointZ and placed as a sequence of rows (a row incrementng z)
@@ -522,15 +522,15 @@ namespace TheWorld_MapManager
 		numPointZ = maxGridPosZ - minGridPosZ + 1;
 
 		grid.clear();
-		grid.reserve(size_t(numPointX) * size_t(numPointZ));
+		grid.reserve(static_cast<size_t>(numPointX) * static_cast<size_t>(numPointZ));
 
 		for (int z = minGridPosZ; z <= maxGridPosZ; z++)
 		{
 			for (int x = minGridPosX; x <= maxGridPosX; x++)
 			{
 				FlatGridPoint p;
-				p.x = float(x) * gridStepInWU;
-				p.z = float(z) * gridStepInWU;
+				p.x = static_cast<float>(x) * gridStepInWU;
+				p.z = static_cast<float>(z) * gridStepInWU;
 				grid.push_back(p);
 			}
 		}
@@ -548,8 +548,8 @@ namespace TheWorld_MapManager
 		float minGridPosZ = calcPreviousCoordOnTheGridInWUs(minZInWUs) / gridStepInWU;
 		float maxGridPosZ = calcNextCoordOnTheGridInWUs(maxZInWUs) / gridStepInWU;
 
-		numPointX = int(maxGridPosX - minGridPosX + 1);
-		numPointZ = int(maxGridPosZ - minGridPosZ + 1);
+		numPointX = static_cast<int>(maxGridPosX - minGridPosX + 1);
+		numPointZ = static_cast<int>(maxGridPosZ - minGridPosZ + 1);
 
 		getFlatGrid(minGridPosX, minGridPosZ, numPointX, numPointZ, grid, gridStepInWU);
 	}
@@ -563,7 +563,7 @@ namespace TheWorld_MapManager
 
 		grid.clear();
 		//grid.reserve(size_t(numPointX) * size_t(numPointZ));
-		grid.resize(size_t(numPointX) * size_t(numPointZ));
+		grid.resize(static_cast<size_t>(numPointX) * static_cast<size_t>(numPointZ));
 
 		size_t idx = 0;
 		for (int z = 0; z < numPointZ; z++)
@@ -715,7 +715,7 @@ namespace TheWorld_MapManager
 
 				// looking for a vertex coincident with approximated wd pos in the array of vertices
 				DBInterface::GridVertex v(wdX, wdZ, mapItem.first.getLevel());
-				std::vector<DBInterface::GridVertex>::iterator it = std::find(mapItem.second.begin(), mapItem.second.end(), v);
+				auto it = std::find(mapItem.second.begin(), mapItem.second.end(), v);
 				if (it != mapItem.second.end())
 					wdAltitude = it->altitude();
 				else
@@ -764,7 +764,7 @@ namespace TheWorld_MapManager
 		float altitude = gridVertex.initialAltitude();
 		
 		// Scanning all WDs
-		int numWDs = (int)wdMap.size();
+		int numWDs = static_cast<int>(wdMap.size());
 		float distanceFromWD = -1;
 		for (int idx = 0; idx < numWDs; idx++)
 		{
@@ -808,7 +808,7 @@ namespace TheWorld_MapManager
 				case WDFunctionType::MaxEffectOnWD:
 				{
 					float d = distanceFromWD / AOE;			// from 0 (on WD) to 1 (on border of AOE)
-					float argument = d * (float)M_PI_2;		// from 0 (on WD) to M_PI_2 (on border of AOE)
+					float argument = d * static_cast<float>(M_PI_2);		// from 0 (on WD) to M_PI_2 (on border of AOE)
 					altitudeModifier = cosf(argument);		// from 1 (on WD) to 0 (on border of AOE)
 					altitudeModifier *= wd.getStrength();	// from wd.getStrength() (on WD) to 0 (on border of AOE)
 					//altitude = cosf( (distanceFromWD / wd.getAOE()) * (float)M_PI_2 ) * wd.getStrength();
@@ -817,7 +817,7 @@ namespace TheWorld_MapManager
 				case WDFunctionType::MinEffectOnWD:
 				{
 					float d = distanceFromWD / AOE;			// from 0 (on WD) to 1 (on border of AOE)
-					float argument = d * (float)M_PI_2;		// from 0 (on WD) to M_PI_2 (on border of AOE)
+					float argument = d * static_cast<float>(M_PI_2);		// from 0 (on WD) to M_PI_2 (on border of AOE)
 					altitudeModifier = sinf(argument);				// from 0 (on WD) to 1 (on border of AOE)
 					altitudeModifier *= wd.getStrength();			// from wd.getStrength() (on WD) to 0 (on border of AOE)
 					//altitude = cosf( (distanceFromWD / wd.getAOE()) * (float)M_PI_2 ) * wd.getStrength();
@@ -921,8 +921,8 @@ namespace TheWorld_MapManager
 		std::sort(vectGridVerticesFromDB.begin(), vectGridVerticesFromDB.end());
 		std::sort(mesh.begin(), mesh.end());
 
-		vector<DBInterface::GridVertex>::iterator itGridFromDB = vectGridVerticesFromDB.begin();
-		vector<DBInterface::GridVertex>::iterator itMesh = mesh.begin();
+		auto itGridFromDB = vectGridVerticesFromDB.begin();
+		auto itMesh = mesh.begin();
 		for (;;)
 		{
 			if (itMesh == mesh.end())
@@ -970,7 +970,7 @@ namespace TheWorld_MapManager
 
 		std::map<TheWorld_Utils::QuadrantPos, TheWorld_Utils::TerrainEdit> mapQuadrantOverrides;
 		
-		size_t numQuadrantOverrides = TheWorld_Utils::deserializeFromByteStream<size_t>((BYTE*)buffer.c_str() + cursor, size);
+		auto numQuadrantOverrides = TheWorld_Utils::deserializeFromByteStream<size_t>(reinterpret_cast<BYTE*>(const_cast<char*>(buffer.c_str())) + cursor, size);
 		cursor += size;
 
 		for (int32_t idx = 0; idx < numQuadrantOverrides; idx++)
@@ -978,9 +978,9 @@ namespace TheWorld_MapManager
 			TheWorld_Utils::QuadrantPos mapQuadrantOverridePos;
 			{
 				// TheWorld_Utils::QuadrantPos
-				size_t mapQuadrantOverridePosBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>((BYTE*)buffer.c_str() + cursor, size);
+				auto mapQuadrantOverridePosBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>(reinterpret_cast<BYTE*>(const_cast<char*>(buffer.c_str())) + cursor, size);
 				cursor += size;
-				TheWorld_Utils::MemoryBuffer mapQuadrantOverridePosBuffer((BYTE*)buffer.c_str() + cursor, mapQuadrantOverridePosBufferSize);
+				TheWorld_Utils::MemoryBuffer mapQuadrantOverridePosBuffer(reinterpret_cast<BYTE*>(const_cast<char*>(buffer.c_str())) + cursor, mapQuadrantOverridePosBufferSize);
 				cursor += mapQuadrantOverridePosBufferSize;
 				mapQuadrantOverridePos.deserialize(mapQuadrantOverridePosBuffer);
 			}
@@ -990,9 +990,9 @@ namespace TheWorld_MapManager
 			TheWorld_Utils::TerrainEdit mapQuadrantOverrideTerrainEdit;
 			{
 				//TheWorld_Utils::TerrainEdit
-				size_t mapQuadrantOverrideTerrainEditBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>((BYTE*)buffer.c_str() + cursor, size);
+				auto mapQuadrantOverrideTerrainEditBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>(reinterpret_cast<BYTE*>(const_cast<char*>(buffer.c_str())) + cursor, size);
 				cursor += size;
-				TheWorld_Utils::MemoryBuffer mapQuadrantOverrideTerrainEditBuffer((BYTE*)buffer.c_str() + cursor, mapQuadrantOverrideTerrainEditBufferSize);
+				TheWorld_Utils::MemoryBuffer mapQuadrantOverrideTerrainEditBuffer(reinterpret_cast<BYTE*>(const_cast<char*>(buffer.c_str())) + cursor, mapQuadrantOverrideTerrainEditBufferSize);
 				cursor += mapQuadrantOverrideTerrainEditBufferSize;
 				mapQuadrantOverrideTerrainEdit.deserialize(mapQuadrantOverrideTerrainEditBuffer);
 			}
@@ -1187,7 +1187,7 @@ namespace TheWorld_MapManager
 
 			int numFoundInDB = 0;
 			std::vector<DBInterface::GridVertex> vectGridVertex;
-			internalGetVertices(quadPosX, quadEndPosX, quadPosZ, quadEndPosZ, (int)vertexPerSize, (int)vertexPerSize, vectGridVertex, gridStep, numFoundInDB, level);
+			internalGetVertices(quadPosX, quadEndPosX, quadPosZ, quadEndPosZ, static_cast<int>(vertexPerSize), static_cast<int>(vertexPerSize), vectGridVertex, gridStep, numFoundInDB, level);
 			size_t numVertices = vectGridVertex.size();
 			if (numVertices != 0 && numVertices != vertexPerSize * vertexPerSize)
 				throw(MapManagerException(__FUNCTION__, (std::string("internalGetVertices returned unexpected size: ") + std::to_string(numVertices) + "(expected" + std::to_string(vertexPerSize * vertexPerSize) + ")").c_str()));
@@ -1199,15 +1199,15 @@ namespace TheWorld_MapManager
 			if (numFoundInDB > 0 && numVertices > 0)
 			{
 				heights32Buffer.reserve(numVertices * sizeof(float));
-				float* _tempHeights32BufferPtr = (float*)heights32Buffer.ptr();
+				auto* _tempHeights32BufferPtr = reinterpret_cast<float*>(heights32Buffer.ptr());
 				normalsBuffer.reserve(numVertices * sizeof(TheWorld_Utils::_RGB));
-				TheWorld_Utils::_RGB* _tempNormalsBufferPtr = (TheWorld_Utils::_RGB*)normalsBuffer.ptr();
+				auto* _tempNormalsBufferPtr = reinterpret_cast<TheWorld_Utils::_RGB*>(normalsBuffer.ptr());
 				splatmapBuffer.reserve(numVertices * sizeof(TheWorld_Utils::_RGBA));
-				TheWorld_Utils::_RGBA* _tempSplatmapBufferPtr = (TheWorld_Utils::_RGBA*)splatmapBuffer.ptr();
+				auto* _tempSplatmapBufferPtr = reinterpret_cast<TheWorld_Utils::_RGBA*>(splatmapBuffer.ptr());
 				colormapBuffer.reserve(numVertices * sizeof(TheWorld_Utils::_RGBA));
-				TheWorld_Utils::_RGBA* _tempColormapBufferPtr = (TheWorld_Utils::_RGBA*)colormapBuffer.ptr();
+				auto* _tempColormapBufferPtr = reinterpret_cast<TheWorld_Utils::_RGBA*>(colormapBuffer.ptr());
 				globalmapBuffer.reserve(numVertices * sizeof(TheWorld_Utils::_RGB));
-				TheWorld_Utils::_RGB* _tempGlobalmapBufferPtr = (TheWorld_Utils::_RGB*)globalmapBuffer.ptr();
+				auto* _tempGlobalmapBufferPtr = reinterpret_cast<TheWorld_Utils::_RGB*>(globalmapBuffer.ptr());
 
 				bool normalMapEmpty = false, splatMapEmpty = false, colorMapEmpty = false, globalMapEmpty = false;
 
@@ -1237,9 +1237,9 @@ namespace TheWorld_MapManager
 						{
 							Eigen::Vector3d normal(gridVertex.normX(), gridVertex.normY(), gridVertex.normZ());
 							Eigen::Vector3d packedNormal = TheWorld_Utils::packNormal(normal);
-							(*_tempNormalsBufferPtr).r = (BYTE)(packedNormal.x() * 255);	// normals coords range from 0 to 1 but if expressed as color in a normalmap range from 0 to 255
-							(*_tempNormalsBufferPtr).g = (BYTE)(packedNormal.y() * 255);
-							(*_tempNormalsBufferPtr).b = (BYTE)(packedNormal.z() * 255);
+							(*_tempNormalsBufferPtr).r = static_cast<BYTE>(packedNormal.x() * 255);	// normals coords range from 0 to 1 but if expressed as color in a normalmap range from 0 to 255
+							(*_tempNormalsBufferPtr).g = static_cast<BYTE>(packedNormal.y() * 255);
+							(*_tempNormalsBufferPtr).b = static_cast<BYTE>(packedNormal.z() * 255);
 							_tempNormalsBufferPtr++;
 						}
 					}
@@ -1250,10 +1250,10 @@ namespace TheWorld_MapManager
 							splatMapEmpty = true;
 						else
 						{
-							(*_tempSplatmapBufferPtr).r = BYTE(gridVertex.lowElevationTexAmount());
-							(*_tempSplatmapBufferPtr).g = BYTE(gridVertex.highElevationTexAmount());
-							(*_tempSplatmapBufferPtr).b = BYTE(gridVertex.dirtTexAmount());
-							(*_tempSplatmapBufferPtr).a = BYTE(gridVertex.rocksTexAmount());
+							(*_tempSplatmapBufferPtr).r = static_cast<BYTE>(gridVertex.lowElevationTexAmount());
+							(*_tempSplatmapBufferPtr).g = static_cast<BYTE>(gridVertex.highElevationTexAmount());
+							(*_tempSplatmapBufferPtr).b = static_cast<BYTE>(gridVertex.dirtTexAmount());
+							(*_tempSplatmapBufferPtr).a = static_cast<BYTE>(gridVertex.rocksTexAmount());
 							_tempSplatmapBufferPtr++;
 						}
 					}
@@ -1264,10 +1264,10 @@ namespace TheWorld_MapManager
 							colorMapEmpty = true;
 						else
 						{
-							(*_tempColormapBufferPtr).r = BYTE(gridVertex.colorR());
-							(*_tempColormapBufferPtr).g = BYTE(gridVertex.colorG());
-							(*_tempColormapBufferPtr).b = BYTE(gridVertex.colorB());
-							(*_tempColormapBufferPtr).a = BYTE(gridVertex.colorA());
+							(*_tempColormapBufferPtr).r = static_cast<BYTE>(gridVertex.colorR());
+							(*_tempColormapBufferPtr).g = static_cast<BYTE>(gridVertex.colorG());
+							(*_tempColormapBufferPtr).b = static_cast<BYTE>(gridVertex.colorB());
+							(*_tempColormapBufferPtr).a = static_cast<BYTE>(gridVertex.colorA());
 							_tempColormapBufferPtr++;
 						}
 					}
@@ -1278,9 +1278,9 @@ namespace TheWorld_MapManager
 							globalMapEmpty = true;
 						else
 						{
-							(*_tempGlobalmapBufferPtr).r = BYTE(gridVertex.globalMapR());
-							(*_tempGlobalmapBufferPtr).g = BYTE(gridVertex.globalMapG());
-							(*_tempGlobalmapBufferPtr).b = BYTE(gridVertex.globalMapB());
+							(*_tempGlobalmapBufferPtr).r = static_cast<BYTE>(gridVertex.globalMapR());
+							(*_tempGlobalmapBufferPtr).g = static_cast<BYTE>(gridVertex.globalMapG());
+							(*_tempGlobalmapBufferPtr).b = static_cast<BYTE>(gridVertex.globalMapB());
 							_tempGlobalmapBufferPtr++;
 						}
 					}
@@ -1456,7 +1456,7 @@ namespace TheWorld_MapManager
 		if (TheWorld_Utils::time_point_zero(textureRectTimeFromQuadrants))
 		{
 			std::vector<TheWorld_Utils::QuadrantPos> quadrantsPos;
-			mapTextureRectPos.getAllContainedQuadrantPos(quadrantsPos, mapTextureRectPos.getLevel(), (int)numVerticesPerSize, gridStepInWU);
+			mapTextureRectPos.getAllContainedQuadrantPos(quadrantsPos, mapTextureRectPos.getLevel(), static_cast<int>(numVerticesPerSize), gridStepInWU);
 
 			std::string cacheDir = m_DBInterface->dataPath();
 			std::string mapName = getMapName();
@@ -1548,16 +1548,16 @@ namespace TheWorld_MapManager
 		std::lock_guard<std::recursive_mutex> lock(s_mtxInternalData);
 
 		size_t inBufferCursor = 1;	// bypassing first byte '0'
-		size_t numMapTextureRects = TheWorld_Utils::deserializeFromByteStream<size_t>((BYTE*)mapTextureRects.c_str() + inBufferCursor, size);
+		auto numMapTextureRects = TheWorld_Utils::deserializeFromByteStream<size_t>(reinterpret_cast<BYTE*>(const_cast<char*>(mapTextureRects.c_str())) + inBufferCursor, size);
 		inBufferCursor += size;
 
 		if (numMapTextureRects == 0)
 			return;
 
-		size_t mapTextureRectsBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>((BYTE*)mapTextureRects.c_str() + inBufferCursor, size);
+		auto mapTextureRectsBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>(reinterpret_cast<BYTE*>(const_cast<char*>(mapTextureRects.c_str())) + inBufferCursor, size);
 		inBufferCursor += size;
 
-		TheWorld_Utils::MemoryBuffer mapTextureRectsBuffer((BYTE*)mapTextureRects.c_str() + inBufferCursor, mapTextureRectsBufferSize);
+		TheWorld_Utils::MemoryBuffer mapTextureRectsBuffer(reinterpret_cast<BYTE*>(const_cast<char*>(mapTextureRects.c_str())) + inBufferCursor, mapTextureRectsBufferSize);
 
 		size_t numWorkedRects = 0;
 		TheWorld_Utils::MemoryBuffer workedRectsBuffer;
@@ -1568,7 +1568,7 @@ namespace TheWorld_MapManager
 		for (int32_t idx = 0; idx < numMapTextureRects; idx++)
 		{
 			// TheWorld_Utils::MapTextureRectPos
-			size_t mapTextureRectPosBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>(mapTextureRectsBuffer.ptr() + inBufferCursor, size);
+			auto mapTextureRectPosBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>(mapTextureRectsBuffer.ptr() + inBufferCursor, size);
 			inBufferCursor += size;
 			TheWorld_Utils::MemoryBuffer mapTextureRectPosBuffer(mapTextureRectsBuffer.ptr() + inBufferCursor, mapTextureRectPosBufferSize);
 			inBufferCursor += mapTextureRectPosBufferSize;
@@ -1578,13 +1578,13 @@ namespace TheWorld_MapManager
 			PLOG_VERBOSE << "Uploaded map texture rect " << mapTextureRectPos.getName();
 
 			// FileTime
-			size_t fileTimeSize = TheWorld_Utils::deserializeFromByteStream<size_t>(mapTextureRectsBuffer.ptr() + inBufferCursor, size);
+			auto fileTimeSize = TheWorld_Utils::deserializeFromByteStream<size_t>(mapTextureRectsBuffer.ptr() + inBufferCursor, size);
 			inBufferCursor += size;
-			std::string utcFileTimeStr((char*)mapTextureRectsBuffer.ptr() + inBufferCursor, fileTimeSize);
+			std::string utcFileTimeStr(reinterpret_cast<char*>(mapTextureRectsBuffer.ptr()) + inBufferCursor, fileTimeSize);
 			inBufferCursor += fileTimeSize;
 
 			// Image Buffer
-			size_t imageBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>(mapTextureRectsBuffer.ptr() + inBufferCursor, size);
+			auto imageBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>(mapTextureRectsBuffer.ptr() + inBufferCursor, size);
 			inBufferCursor += size;
 			TheWorld_Utils::MemoryBuffer imageBuffer(mapTextureRectsBuffer.ptr() + inBufferCursor, imageBufferSize);
 			inBufferCursor += imageBufferSize;
@@ -1609,7 +1609,7 @@ namespace TheWorld_MapManager
 				workedRectsBuffer.adjustCursorAndSize(workedRectsBufferCursor, mapTextureRectPosBuffer.size());
 			}
 		}
-		std::string workedRects = std::string((char*)workedRectsBuffer.ptr(), workedRectsBuffer.size());
+		std::string workedRects = std::string(reinterpret_cast<char*>(workedRectsBuffer.ptr()), workedRectsBuffer.size());
 
 		reply.reserve(10000);	// Memory allocation optimization
 		replyCursor = 0;
@@ -1632,7 +1632,7 @@ namespace TheWorld_MapManager
 			reply.adjustCursorAndSize(replyCursor, workedRects.size());
 		}
 
-		replyMapTextureRects = std::string((char*)reply.ptr(), reply.size());
+		replyMapTextureRects = std::string(reinterpret_cast<char*>(reply.ptr()), reply.size());
 	}
 
 	void MapManager::checkMapTextureRects(bool isInEditor, bool inGameEditMode, size_t numVerticesPerSize, float gridStepInWU, std::string& mapTextureRects, std::string& replyMapTextureRects)
@@ -1652,16 +1652,16 @@ namespace TheWorld_MapManager
 		std::lock_guard<std::recursive_mutex> lock(s_mtxInternalData);
 
 		size_t inBufferCursor = 1;	// bypassing first byte '0'
-		size_t numMapTextureRects = TheWorld_Utils::deserializeFromByteStream<size_t>((BYTE*)mapTextureRects.c_str() + inBufferCursor, size);
+		auto numMapTextureRects = TheWorld_Utils::deserializeFromByteStream<size_t>(reinterpret_cast<BYTE*>(const_cast<char*>(mapTextureRects.c_str())) + inBufferCursor, size);
 		inBufferCursor += size;
 
 		if (numMapTextureRects == 0)
 			return;
 
-		size_t mapTextureRectsBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>((BYTE*)mapTextureRects.c_str() + inBufferCursor, size);
+		auto mapTextureRectsBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>(reinterpret_cast<BYTE*>(const_cast<char*>(mapTextureRects.c_str())) + inBufferCursor, size);
 		inBufferCursor += size;
 
-		TheWorld_Utils::MemoryBuffer mapTextureRectsBuffer((BYTE*)mapTextureRects.c_str() + inBufferCursor, mapTextureRectsBufferSize);
+		TheWorld_Utils::MemoryBuffer mapTextureRectsBuffer(reinterpret_cast<BYTE*>(const_cast<char*>(mapTextureRects.c_str())) + inBufferCursor, mapTextureRectsBufferSize);
 
 		size_t numWorkedRects = 0;
 		TheWorld_Utils::MemoryBuffer workedRectsBuffer;
@@ -1672,7 +1672,7 @@ namespace TheWorld_MapManager
 		for (int32_t idx = 0; idx < numMapTextureRects; idx++)
 		{
 			// TheWorld_Utils::MapTextureRectPos
-			size_t mapTextureRectPosBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>(mapTextureRectsBuffer.ptr() + inBufferCursor, size);
+			auto mapTextureRectPosBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>(mapTextureRectsBuffer.ptr() + inBufferCursor, size);
 			inBufferCursor += size;
 			TheWorld_Utils::MemoryBuffer mapTextureRectPosBuffer(mapTextureRectsBuffer.ptr() + inBufferCursor, mapTextureRectPosBufferSize);
 			inBufferCursor += mapTextureRectPosBufferSize;
@@ -1708,7 +1708,7 @@ namespace TheWorld_MapManager
 				if (!imageBuffer.empty())
 				{
 					workedRectsBuffer.reserve(workedRectsBufferCursor + imageBuffer.size());		// to avoid memory overflow
-					memcpy(workedRectsBuffer.ptr() + workedRectsBufferCursor, (char*)imageBuffer.ptr(), imageBuffer.size());
+					memcpy(workedRectsBuffer.ptr() + workedRectsBufferCursor, reinterpret_cast<char*>(imageBuffer.ptr()), imageBuffer.size());
 					workedRectsBuffer.adjustCursorAndSize(workedRectsBufferCursor, imageBuffer.size());
 				}
 
@@ -1718,7 +1718,7 @@ namespace TheWorld_MapManager
 				workedRectsBuffer.adjustCursorAndSize(workedRectsBufferCursor, size);
 			}
 		}
-		std::string workedRects = std::string((char*)workedRectsBuffer.ptr(), workedRectsBuffer.size());
+		std::string workedRects = std::string(reinterpret_cast<char*>(workedRectsBuffer.ptr()), workedRectsBuffer.size());
 
 		reply.reserve(10000);	// Memory allocation optimization
 		replyCursor = 0;
@@ -1741,7 +1741,7 @@ namespace TheWorld_MapManager
 			reply.adjustCursorAndSize(replyCursor, workedRects.size());
 		}
 
-		replyMapTextureRects = std::string((char*)reply.ptr(), reply.size());
+		replyMapTextureRects = std::string(reinterpret_cast<char*>(reply.ptr()), reply.size());
 	}
 
 	void MapManager::sync(bool isInEditor, bool inGameEditMode, size_t numVerticesPerSize, float gridStepInWU, std::string* clientQuadrants, std::string& replyClientQuadrants, std::string& replyProceGenStatus, std::string& replyExtraQuadrants, std::string& mapTextureRects, std::string& replyMapTextureRects)
@@ -1775,7 +1775,7 @@ namespace TheWorld_MapManager
 			reply.adjustSize(replyCursor);
 
 			size_t inBufferCursor = 1;	// bypassing first byte '0'
-			size_t numMapTextureRects = TheWorld_Utils::deserializeFromByteStream<size_t>((BYTE*)mapTextureRects.c_str() + inBufferCursor, size);
+			auto numMapTextureRects = TheWorld_Utils::deserializeFromByteStream<size_t>(reinterpret_cast<BYTE*>(const_cast<char*>(mapTextureRects.c_str())) + inBufferCursor, size);
 			inBufferCursor += size;
 
 			TheWorld_Utils::serializeToByteStream<size_t>(numMapTextureRects, reply.ptr() + replyCursor, size);
@@ -1785,16 +1785,16 @@ namespace TheWorld_MapManager
 			for (size_t idx = 0; idx < numMapTextureRects; idx++)
 			{
 				// TheWorld_Utils::MapTextureRectPos
-				size_t mapTextureRectPosBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>((BYTE*)mapTextureRects.c_str() + inBufferCursor, size);
+				auto mapTextureRectPosBufferSize = TheWorld_Utils::deserializeFromByteStream<size_t>(reinterpret_cast<BYTE*>(const_cast<char*>(mapTextureRects.c_str())) + inBufferCursor, size);
 				inBufferCursor += size;
-				TheWorld_Utils::MemoryBuffer tmpBuffer((BYTE*)mapTextureRects.c_str() + inBufferCursor, mapTextureRectPosBufferSize);
+				TheWorld_Utils::MemoryBuffer tmpBuffer(reinterpret_cast<BYTE*>(const_cast<char*>(mapTextureRects.c_str())) + inBufferCursor, mapTextureRectPosBufferSize);
 				inBufferCursor += mapTextureRectPosBufferSize;
 				TheWorld_Utils::MapTextureRectPos mapTextureRectPos;
 				mapTextureRectPos.deserialize(tmpBuffer);
 				assert(mapTextureRectPos.initialized());	// DEBUG
 
 				// File Time Str
-				size_t fileTimeSize = TheWorld_Utils::deserializeFromByteStream<size_t>((BYTE*)mapTextureRects.c_str() + inBufferCursor, size);
+				auto fileTimeSize = TheWorld_Utils::deserializeFromByteStream<size_t>(reinterpret_cast<BYTE*>(const_cast<char*>(mapTextureRects.c_str())) + inBufferCursor, size);
 				inBufferCursor += size;
 				std::string fileTime(mapTextureRects.c_str() + inBufferCursor, fileTimeSize);
 				inBufferCursor += fileTimeSize;
@@ -1814,7 +1814,7 @@ namespace TheWorld_MapManager
 				reply.adjustSize(replyCursor);
 			}
 
-			replyMapTextureRects = std::string((char*)reply.ptr(), reply.size());
+			replyMapTextureRects = std::string(reinterpret_cast<char*>(reply.ptr()), reply.size());
 		}
 
 		// *
@@ -1841,7 +1841,7 @@ namespace TheWorld_MapManager
 				replyCursor += size;
 				reply.adjustSize(replyCursor);
 			}
-			replyProceGenStatus = std::string((char*)reply.ptr(), reply.size());
+			replyProceGenStatus = std::string(reinterpret_cast<char*>(reply.ptr()), reply.size());
 		}
 
 		// *
@@ -1858,7 +1858,7 @@ namespace TheWorld_MapManager
 			replyCursor = 1;
 
 			size_t clientQuadrantsCursor = 1;	// bypassing first byte '0'
-			size_t numClientQuadrants = TheWorld_Utils::deserializeFromByteStream<size_t>((BYTE*)clientQuadrants->c_str() + clientQuadrantsCursor, size);
+			auto numClientQuadrants = TheWorld_Utils::deserializeFromByteStream<size_t>(reinterpret_cast<BYTE*>(const_cast<char*>(clientQuadrants->c_str())) + clientQuadrantsCursor, size);
 			clientQuadrantsCursor += size;
 
 			TheWorld_Utils::serializeToByteStream<size_t>(numClientQuadrants, reply.ptr() + replyCursor, size);
@@ -1869,19 +1869,19 @@ namespace TheWorld_MapManager
 			//size_t numRefresh = 0;
 			for (size_t idx = 0; idx < numClientQuadrants; idx++)
 			{
-				size_t quadrantPosSize = TheWorld_Utils::deserializeFromByteStream<size_t>((BYTE*)clientQuadrants->c_str() + clientQuadrantsCursor, size);
+				auto quadrantPosSize = TheWorld_Utils::deserializeFromByteStream<size_t>(reinterpret_cast<BYTE*>(const_cast<char*>(clientQuadrants->c_str())) + clientQuadrantsCursor, size);
 				clientQuadrantsCursor += size;
 
-				TheWorld_Utils::MemoryBuffer tmpBuffer((BYTE*)clientQuadrants->c_str() + clientQuadrantsCursor, quadrantPosSize);
+				TheWorld_Utils::MemoryBuffer tmpBuffer(reinterpret_cast<BYTE*>(const_cast<char*>(clientQuadrants->c_str())) + clientQuadrantsCursor, quadrantPosSize);
 				clientQuadrantsCursor += quadrantPosSize;
 
 				TheWorld_Utils::QuadrantPos pos;
 				pos.deserialize(tmpBuffer);
 
-				size_t meshIdSize = TheWorld_Utils::deserializeFromByteStream<size_t>((BYTE*)clientQuadrants->c_str() + clientQuadrantsCursor, size);
+				auto meshIdSize = TheWorld_Utils::deserializeFromByteStream<size_t>(reinterpret_cast<BYTE*>(const_cast<char*>(clientQuadrants->c_str())) + clientQuadrantsCursor, size);
 				clientQuadrantsCursor += size;
 
-				std::string clientMeshId((char*)clientQuadrants->c_str() + clientQuadrantsCursor, meshIdSize);
+				std::string clientMeshId(const_cast<char*>(clientQuadrants->c_str()) + clientQuadrantsCursor, meshIdSize);
 				clientQuadrantsCursor += meshIdSize;
 
 				bool quadrantRefreshNeeded = false;
@@ -1919,7 +1919,7 @@ namespace TheWorld_MapManager
 				reply.adjustSize(replyCursor);
 
 			}
-			replyClientQuadrants = std::string((char*)reply.ptr(), reply.size());
+			replyClientQuadrants = std::string(reinterpret_cast<char*>(reply.ptr()), reply.size());
 		}
 
 		// *
@@ -2040,7 +2040,7 @@ namespace TheWorld_MapManager
 		{
 			PLOG_DEBUG << "Align CACHE <==> DB - Start alignement procedure - " << "map=" << s_mapName << " numVerticesPerSize=" << numVerticesPerSize << " level=" << level;
 
-			std::chrono::system_clock::time_point lastUploadTime = lastMapQuadrantsOverrideUpload((int)numVerticesPerSize, level);
+			std::chrono::system_clock::time_point lastUploadTime = lastMapQuadrantsOverrideUpload(static_cast<int>(numVerticesPerSize), level);
 			
 			if (!s_mapInitMap[numVerticesPerSize][level]->m_alignCacheAndDbThreadRequiredExit)
 				deleteUnusedFiles(numVerticesPerSize, level);					// periodically delete unused files
@@ -2060,7 +2060,7 @@ namespace TheWorld_MapManager
 				tw_sleep_ms(10);
 			}
 			
-			bool done = safeResetUploadedMapQuadrantsOverride(lastUploadTime, (int)numVerticesPerSize, level);
+			bool done = safeResetUploadedMapQuadrantsOverride(lastUploadTime, static_cast<int>(numVerticesPerSize), level);
 
 			PLOG_DEBUG << "Align CACHE <==> DB - Stop alignement procedure - " << "map=" << s_mapName << " numVerticesPerSize=" << numVerticesPerSize << " level=" << level;
 
@@ -2306,7 +2306,7 @@ namespace TheWorld_MapManager
 						std::string writtenMeshId;
 						bool reneweMeshId = false;
 						cache->writeBufferToDiskCache(buffer, writtenMeshId, reneweMeshId, true);
-						TheWorld_Utils::QuadrantPos pos(cache->getLowerXGridVertex(), cache->getLowerZGridVertex(), cache->getLevel(), (int)cache->getNumVerticesPerSize(), cache->getGridStepInWU());
+						TheWorld_Utils::QuadrantPos pos(cache->getLowerXGridVertex(), cache->getLowerZGridVertex(), cache->getLevel(), static_cast<int>(cache->getNumVerticesPerSize()), cache->getGridStepInWU());
 						PLOG_VERBOSE << "SERVER PROCEDURAL TERRAIN GENERATION - " << "Updating quadrant server Cache Work Area for anticipated stop to restart next time " << pos.getIdStr() << " " << pos.getName() << " Hash=" << TheWorld_Utils::MeshCacheBuffer::meshIdToPrint(internalQuadrantData->meshId);
 						delete cacheMapItem.second;
 						cacheMapItem.second = nullptr;
@@ -2512,7 +2512,7 @@ namespace TheWorld_MapManager
 						std::string writtenMeshId;
 						bool reneweMeshId = false;
 						cache->writeBufferToDiskCache(buffer, writtenMeshId, reneweMeshId, true);
-						TheWorld_Utils::QuadrantPos pos(cache->getLowerXGridVertex(), cache->getLowerZGridVertex(), cache->getLevel(), (int)cache->getNumVerticesPerSize(), cache->getGridStepInWU());
+						TheWorld_Utils::QuadrantPos pos(cache->getLowerXGridVertex(), cache->getLowerZGridVertex(), cache->getLevel(), static_cast<int>(cache->getNumVerticesPerSize()), cache->getGridStepInWU());
 						PLOG_VERBOSE << "SERVER PROCEDURAL TERRAIN GENERATION - " << "Updating quadrant server Cache Work Area for anticipated stop to restart next time " << pos.getIdStr() << " " << pos.getName() << " Hash=" << TheWorld_Utils::MeshCacheBuffer::meshIdToPrint(internalQuadrantData->meshId);
 						delete cacheMapItem.second;
 						cacheMapItem.second = nullptr;
@@ -2577,7 +2577,7 @@ namespace TheWorld_MapManager
 						std::string writtenMeshId;
 						bool reneweMeshId = false;
 						cache->writeBufferToDiskCache(buffer, writtenMeshId, reneweMeshId, true);
-						TheWorld_Utils::QuadrantPos pos(cache->getLowerXGridVertex(), cache->getLowerZGridVertex(), cache->getLevel(), (int)cache->getNumVerticesPerSize(), cache->getGridStepInWU());
+						TheWorld_Utils::QuadrantPos pos(cache->getLowerXGridVertex(), cache->getLowerZGridVertex(), cache->getLevel(), static_cast<int>(cache->getNumVerticesPerSize()), cache->getGridStepInWU());
 						PLOG_VERBOSE << "SERVER PROCEDURAL TERRAIN GENERATION - " << "Updating quadrant server Cache Work Area for anticipated stop to restart next time " << pos.getIdStr() << " " << pos.getName() << " Hash=" << TheWorld_Utils::MeshCacheBuffer::meshIdToPrint(internalQuadrantData->meshId);
 						delete cacheMapItem.second;
 						cacheMapItem.second = nullptr;
@@ -2825,7 +2825,7 @@ namespace TheWorld_MapManager
 			
 			//if (pos.getIndexPosX() == 100 && pos.getIndexPosZ() == 97)
 			//	PLOG_DEBUG << "Beccato";
-			TheWorld_Utils::MeshCacheBuffer* cache = new TheWorld_Utils::MeshCacheBuffer(_cacheDir, mapName, pos.getGridStepInWU(), pos.getNumVerticesPerSize(), pos.getLevel(), pos.getLowerXGridVertex(), pos.getLowerZGridVertex());
+			auto* cache = new TheWorld_Utils::MeshCacheBuffer(_cacheDir, mapName, pos.getGridStepInWU(), pos.getNumVerticesPerSize(), pos.getLevel(), pos.getLowerXGridVertex(), pos.getLowerZGridVertex());
 			cache->refreshInternalCacheQuadrantDataFromDisk(useWorkDir, false, renewMeshId);
 			cacheMap[pos] = cache;
 		}
@@ -3158,8 +3158,8 @@ namespace TheWorld_MapManager
 		std::sort(vectGridVerticesFromDB.begin(), vectGridVerticesFromDB.end());
 		std::sort(mesh.begin(), mesh.end());
 
-		vector<DBInterface::GridVertex>::iterator itGridFromDB = vectGridVerticesFromDB.begin();
-		vector<DBInterface::GridVertex>::iterator itMesh = mesh.begin();
+		auto itGridFromDB = vectGridVerticesFromDB.begin();
+		auto itMesh = mesh.begin();
 		for (;;)
 		{
 			//tw_sleep_ms(0);
@@ -3313,10 +3313,10 @@ namespace TheWorld_MapManager
 		
 		// B O U N D I N G   B O X   I N   W U s
 		// transfom: meters ==> WUs, we need to express di bounding box in WUs
-		float minAOE_X_WU = (float)adfMinBound[0] / metersInWU;
-		float maxAOE_X_WU = (float)adfMaxBound[0] / metersInWU;
-		float minAOE_Z_WU = (float)adfMinBound[1] / metersInWU;
-		float maxAOE_Z_WU = (float)adfMaxBound[1] / metersInWU;
+		float minAOE_X_WU = static_cast<float>(adfMinBound[0]) / metersInWU;
+		float maxAOE_X_WU = static_cast<float>(adfMaxBound[0]) / metersInWU;
+		float minAOE_Z_WU = static_cast<float>(adfMinBound[1]) / metersInWU;
+		float maxAOE_Z_WU = static_cast<float>(adfMaxBound[1]) / metersInWU;
 
 		vector<FlatGridPoint> grid;
 		int numPointX;
@@ -3394,9 +3394,9 @@ namespace TheWorld_MapManager
 					if (z[v] != minAltitude)
 					{
 						double offsetX = (p.x - grid[0].x);
-						int idxMinAffectedGridPointX = (int)floor(offsetX / gridStepInWU);		// 0 to numPointX - 1
+						int idxMinAffectedGridPointX = static_cast<int>(floor(offsetX / gridStepInWU));		// 0 to numPointX - 1
 						double offsetZ = (p.y - grid[0].z);
-						int idxMinAffectedGridPointZ = (int)floor(offsetZ / gridStepInWU);		// 0 to numPointZ - 1
+						int idxMinAffectedGridPointZ = static_cast<int>(floor(offsetZ / gridStepInWU));		// 0 to numPointZ - 1
 						
 						//	.	.	.	.	.	.	.
 						//	.	.	.	.	.	.	.
@@ -3493,7 +3493,7 @@ namespace TheWorld_MapManager
 				double LoadGISMap_interpolateAltitudeOfGridPOint(vector<FlatGridPoint>& grid, int idxGridPoint, _GISPointsAffectingGridPoints& GISPointsAffectingGridPoints, _GISPointMap& GISPointAltidues);
 				double altidue = LoadGISMap_interpolateAltitudeOfGridPOint(grid, idxGridPoint, GISPointsAffectingGridPoints, GISPointAltiduesMap);
 
-				DBInterface::GridVertex gridVertex(grid[idxGridPoint].x, grid[idxGridPoint].z, (float)altidue, level);
+				DBInterface::GridVertex gridVertex(grid[idxGridPoint].x, grid[idxGridPoint].z, static_cast<float>(altidue), level);
 				vectGridVertices.push_back(gridVertex);
 
 				if (writeReport)
@@ -3501,13 +3501,13 @@ namespace TheWorld_MapManager
 					if (x == 0)
 						outFile << "Row: " << to_string(row) << " - Z: " << to_string(grid[idxGridPoint].z) << endl;
 					if (GISPointsAffectingGridPoints[idxGridPoint].size() > maxNumGISPointsAffectingGridPoints)
-						maxNumGISPointsAffectingGridPoints = (int)GISPointsAffectingGridPoints[idxGridPoint].size();
-					outFile << "   Grid Map Idx: " << to_string(idxGridPoint) << " - Row: " << to_string(row) << " - Col: " << to_string(col) << " - X: " << to_string(grid[idxGridPoint].x) << " - Z: " << to_string(grid[idxGridPoint].z) << " - Altitude : " << to_string((float)altidue) << " - Num affecting GIS points : " << to_string(GISPointsAffectingGridPoints[idxGridPoint].size()) << endl;
+						maxNumGISPointsAffectingGridPoints = static_cast<int>(GISPointsAffectingGridPoints[idxGridPoint].size());
+					outFile << "   Grid Map Idx: " << to_string(idxGridPoint) << " - Row: " << to_string(row) << " - Col: " << to_string(col) << " - X: " << to_string(grid[idxGridPoint].x) << " - Z: " << to_string(grid[idxGridPoint].z) << " - Altitude : " << to_string(static_cast<float>(altidue)) << " - Num affecting GIS points : " << to_string(GISPointsAffectingGridPoints[idxGridPoint].size()) << endl;
 					for (int idx = 0; idx < GISPointsAffectingGridPoints[idxGridPoint].size(); idx++)
 					{
 						double LoadGISMap_getAltitude(TheWorld_MapManager::GISPoint& GISP, TheWorld_MapManager::_GISPointMap& GISPointAltidues);
 						double GISAltitude = LoadGISMap_getAltitude(GISPointsAffectingGridPoints[idxGridPoint][idx], GISPointAltiduesMap);
-						outFile << "      GIS X: " << to_string(GISPointsAffectingGridPoints[idxGridPoint][idx].x) << " - GIS Y: " << to_string(GISPointsAffectingGridPoints[idxGridPoint][idx].y) << " - Altitude: " << to_string((float)GISAltitude) << endl;
+						outFile << "      GIS X: " << to_string(GISPointsAffectingGridPoints[idxGridPoint][idx].x) << " - GIS Y: " << to_string(GISPointsAffectingGridPoints[idxGridPoint][idx].y) << " - Altitude: " << to_string(static_cast<float>(GISAltitude)) << endl;
 					}
 				}
 
@@ -3692,10 +3692,10 @@ namespace TheWorld_MapManager
 		// For the minutes multiply the remaining decimal by 60. Use the whole number part of the answer as minutes.
 		// For the seconds multiply the new remaining decimal by 60
 		double d = floor(decimalDegrees);
-		degrees = (int)d;
+		degrees = static_cast<int>(d);
 		decimalDegrees = (decimalDegrees - d) * 60;
 		d = floor(decimalDegrees);
-		minutes = (int)d;
+		minutes = static_cast<int>(d);
 		seconds = (decimalDegrees - d) * 60;
 	}
 }
@@ -3704,7 +3704,7 @@ namespace TheWorld_MapManager
 {
 void LoadGISMap_pushPointsAffectingPointMap(TheWorld_MapManager::_GISPointsAffectingGridPoints& map, TheWorld_MapManager::GISPoint& point, int idxPoint)
 {
-	TheWorld_MapManager::_GISPointsAffectingGridPoints::iterator itPointsAffectingPointMap = map.find(idxPoint);
+	auto itPointsAffectingPointMap = map.find(idxPoint);
 	if (itPointsAffectingPointMap == map.end())
 	{
 		vector<TheWorld_MapManager::GISPoint> points;
@@ -3766,12 +3766,12 @@ double LoadGISMap_interpolateAltitudeOfGridPOint(vector<TheWorld_MapManager::Map
 
 double LoadGISMap_getDistance(TheWorld_MapManager::MapManager::FlatGridPoint& gridP, TheWorld_MapManager::GISPoint& GISP)
 {
-	return sqrt(pow(((double)gridP.x - GISP.x), 2.0) + pow(((double)gridP.z - GISP.y), 2.0));
+	return sqrt(pow((static_cast<double>(gridP.x) - GISP.x), 2.0) + pow((static_cast<double>(gridP.z) - GISP.y), 2.0));
 }
 
 double LoadGISMap_getAltitude(TheWorld_MapManager::GISPoint& GISP, TheWorld_MapManager::_GISPointMap& GISPointAltidues)
 {
-	TheWorld_MapManager::_GISPointMap::iterator itGISPointAltiduesMap = GISPointAltidues.find(GISP);
+	auto itGISPointAltiduesMap = GISPointAltidues.find(GISP);
 	if (itGISPointAltiduesMap == GISPointAltidues.end())
 		return 0.0;
 	else

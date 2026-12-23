@@ -68,7 +68,7 @@ namespace TheWorld_MapManager
 		{
 			return "DBInterface"; 
 		}
-		std::string dataPath()
+		[[nodiscard]] std::string dataPath() const
 		{
 			return m_dataPath; 
 		}
@@ -148,7 +148,7 @@ namespace TheWorld_MapManager
 					//angle of radius with x-axus (complementar of 2PI if Z < 0)
 					m_azimuth = acosf(m_posX / m_radius);
 					if (m_posZ < 0)
-						m_azimuth = (float)(M_PI * 2.0) - m_azimuth;
+						m_azimuth = static_cast<float>(M_PI * 2.0) - m_azimuth;
 				}
 				m_rowid = -1;
 				m_normX = 0;

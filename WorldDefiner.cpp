@@ -47,8 +47,8 @@ namespace TheWorld_MapManager
 			//angle of radius with x-axis (complementar of 2PI if Z < 0)
 			m_azimuth = acosf(posX / m_radius);
 			if (posZ < 0)
-				m_azimuth = float(M_PI) * (float)2.0 - m_azimuth;
-			m_azimuthDegree = (m_azimuth * 180) / float(M_PI);
+				m_azimuth = static_cast<float>(M_PI) * static_cast<float>(2.0) - m_azimuth;
+			m_azimuthDegree = (m_azimuth * 180) / static_cast<float>(M_PI);
 		}
 	}
 
