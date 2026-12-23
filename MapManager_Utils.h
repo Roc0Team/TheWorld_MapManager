@@ -156,7 +156,7 @@ namespace TheWorld_MapManager
 		COORD m_startCursorPosition;
 		COORD m_cursorPosition;
 #else
-		void printFixedPartOfLine(const char*classname, const char *functionname, const char* m, consoleDebugUtil*pPreviousPos = NULL)
+		void printFixedPartOfLine(const char*classname, const char *functionname, const char* m, consoleDebugUtil*pPreviousPos = NULL) const
 		{
 			if (!m_debugMode)
 				return;
@@ -165,14 +165,14 @@ namespace TheWorld_MapManager
 			std::cout << functionname << " - " << m;
 		}
 
-		void printVariablePartOfLine(const char* m)
+		void printVariablePartOfLine(const char* m) const
 		{
 			if (!m_debugMode)
 				return;
 			std::cout << m << "\n";
 		}
 
-		void printVariablePartOfLine(int i)
+		void printVariablePartOfLine(int i) const
 		{
 			if (!m_debugMode)
 				return;
