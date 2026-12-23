@@ -4,7 +4,8 @@
 
 #include "assert.h"
 
-#include "json/json.h"
+#include "json/value.h"
+#include "json/reader.h"
 #include <iostream>
 #include <fstream>
 #include <algorithm>
@@ -17,10 +18,8 @@
 #include "MapManager.h"
 #include "DBFactory.h"
 #include "Profiler.h"
-#include "half.h"
 
 #include "shapefil.h"
-#include <proj.h>
 
 namespace fs = std::filesystem;
 
@@ -268,7 +267,7 @@ namespace TheWorld_MapManager
 		if (s_numInstances == 0)
 		{
 			staticMapManagerInitializationDone = false;
-			if (s_mapName.length() > 0)
+			if (!s_mapName.empty())
 			{
 				PLOG_INFO << "Deinitializing MapManager Server for map [" << s_mapName << "] gridStepInWU=" << g_gridStepInWU;
 			}
@@ -314,7 +313,7 @@ namespace TheWorld_MapManager
 
 	std::string MapManager::getMapName()
 	{
-		if (s_mapName.size() == 0)
+		if (s_mapName.empty())
 			throw(MapManagerException(__FUNCTION__, std::string("MapManager not initialized!").c_str()));
 		return s_mapName;
 	}
@@ -1156,7 +1155,7 @@ namespace TheWorld_MapManager
 		if (status == DBInterface::QuadrantStatus::Loading)
 			return false;
 
-		if (meshId.size() == 0)
+		if (meshId.empty())
 			return false;
 		
 		if (vertexStoreType == DBInterface::QuadrantVertexStoreType::NotSet)
@@ -1318,7 +1317,7 @@ namespace TheWorld_MapManager
 				TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData cacheQuadrantData;
 				cacheQuadrantData.meshId = meshId;
 
-				if (heights32Buffer.size() > 0)
+				if (!heights32Buffer.empty())
 					cacheQuadrantData.heights32Buffer = &heights32Buffer;
 
 				//if (normalsBuffer.size() > 0)
@@ -1336,7 +1335,7 @@ namespace TheWorld_MapManager
 				//else
 				//	terrainEdit.colormapNeedRegen(true);
 
-				if (globalmapBuffer.size() > 0)
+				if (!globalmapBuffer.empty())
 					cacheQuadrantData.globalmapBuffer = &globalmapBuffer;
 				else
 					terrainEdit.globalmapNeedRegen(true);
@@ -1466,7 +1465,7 @@ namespace TheWorld_MapManager
 			{
 				TheWorld_Utils::MeshCacheBuffer cache(cacheDir, mapName, quadrantPos);
 				std::string meshId = cache.getMeshIdFromDisk();
-				if (meshId.size() > 0)
+				if (!meshId.empty())
 				{
 					std::string meshIdWithoutBinaryTime;
 					std::chrono::system_clock::time_point tp = cache.getTimeFromMeshId(meshId, meshIdWithoutBinaryTime);
@@ -1536,7 +1535,7 @@ namespace TheWorld_MapManager
 	{
 		replyMapTextureRects.clear();
 
-		if (mapTextureRects.size() == 0)
+		if (mapTextureRects.empty())
 			return;
 
 		if (isInEditor)
@@ -1640,7 +1639,7 @@ namespace TheWorld_MapManager
 	{
 		replyMapTextureRects.clear();
 
-		if (mapTextureRects.size() == 0)
+		if (mapTextureRects.empty())
 			return;
 
 		if (isInEditor)
@@ -1706,7 +1705,7 @@ namespace TheWorld_MapManager
 				workedRectsBuffer.reserve(workedRectsBufferCursor + sizeof(size_t));		// to avoid memory overflow
 				TheWorld_Utils::serializeToByteStream<size_t>(imageBuffer.size(), workedRectsBuffer.ptr() + workedRectsBufferCursor, size);
 				workedRectsBuffer.adjustCursorAndSize(workedRectsBufferCursor, size);
-				if (imageBuffer.size() > 0)
+				if (!imageBuffer.empty())
 				{
 					workedRectsBuffer.reserve(workedRectsBufferCursor + imageBuffer.size());		// to avoid memory overflow
 					memcpy(workedRectsBuffer.ptr() + workedRectsBufferCursor, (char*)imageBuffer.ptr(), imageBuffer.size());
@@ -1767,7 +1766,7 @@ namespace TheWorld_MapManager
 		// *
 		// MapTextureRect status: check if map texture rects actually rendered by client need refresh (are outdated)
 		// *
-		if (mapTextureRects.size() > 0)
+		if (!mapTextureRects.empty())
 		{
 			// clientQuadrants
 			reply.reserve(1000);	// Memory allocation optimization
@@ -1801,7 +1800,7 @@ namespace TheWorld_MapManager
 				inBufferCursor += fileTimeSize;
 			
 				bool textureRectRefreshNeeded = false;
-				if (fileTime.size() == 0)
+				if (fileTime.empty())
 				{
 					textureRectRefreshNeeded = false;
 					//throw(MapManagerException(__FUNCTION__, string("DEBUG").c_str()));
@@ -1850,7 +1849,7 @@ namespace TheWorld_MapManager
 		// *
 		std::map<TheWorld_Utils::QuadrantPos, bool> quadrantToRefreshMap;
 
-		if (clientQuadrants->length() == 0)
+		if (clientQuadrants->empty())
 			return;
 
 		{
@@ -1893,7 +1892,7 @@ namespace TheWorld_MapManager
 						std::string modifiedQuadrantOnServerMeshId = s_mapInitMap[pos.getNumVerticesPerSize()][pos.getLevel()]->m_modifiedQuadrants[pos];
 						if (modifiedQuadrantOnServerMeshId != clientMeshId)
 						{
-							if (clientMeshId.size() == 0)
+							if (clientMeshId.empty())
 							{
 								PLOG_VERBOSE << "SYNC - Refresh needed for quadrant " << pos.getIdStr() << " - Client quadrant hash is empty - Server hash=" << TheWorld_Utils::MeshCacheBuffer::meshIdToPrint(modifiedQuadrantOnServerMeshId);
 								quadrantRefreshNeeded = true;
@@ -1902,7 +1901,7 @@ namespace TheWorld_MapManager
 							}
 							else
 							{
-								if (modifiedQuadrantOnServerMeshId.size() > 0 && TheWorld_Utils::MeshCacheBuffer::firstMeshIdMoreRecentRef(modifiedQuadrantOnServerMeshId, clientMeshId))
+								if (!modifiedQuadrantOnServerMeshId.empty() && TheWorld_Utils::MeshCacheBuffer::firstMeshIdMoreRecentRef(modifiedQuadrantOnServerMeshId, clientMeshId))
 								{
 									PLOG_VERBOSE << "SYNC - Refresh needed for quadrant " << pos.getIdStr() << " - Client hash=" << TheWorld_Utils::MeshCacheBuffer::meshIdToPrint(clientMeshId) << " - Server hash=" << TheWorld_Utils::MeshCacheBuffer::meshIdToPrint(modifiedQuadrantOnServerMeshId);
 									quadrantRefreshNeeded = true;
@@ -1969,7 +1968,7 @@ namespace TheWorld_MapManager
 				}
 			}
 
-			if (replyExtraQuadrantsVect.size() > 0)
+			if (!replyExtraQuadrantsVect.empty())
 			{
 				reply.reserve(sizeof(TheWorld_Utils::QuadrantPos) * replyExtraQuadrantsVect.size() + sizeof(size_t));
 				replyCursor = 0;
@@ -2056,7 +2055,7 @@ namespace TheWorld_MapManager
 				generateDetailDataForQuadrants(numVerticesPerSize, level);		// generate heightmap and prepare for globalmap client generation for quadrants in work cache
 
 			s_mapInitMap[numVerticesPerSize][level]->m_procGen.m_proceduralProcessingInProgress = false;
-			while (s_mapInitMap[numVerticesPerSize][level]->m_needingClientWorkQuadrants.size() > 0)
+			while (!s_mapInitMap[numVerticesPerSize][level]->m_needingClientWorkQuadrants.empty())
 			{
 				tw_sleep_ms(10);
 			}
@@ -2112,7 +2111,7 @@ namespace TheWorld_MapManager
 		TheWorld_Utils::MeshCacheBuffer::getAllDiskCache(cacheDir, mapName, gridStepInWU, numVerticesPerSize, level, diskWorkCacheMap, t, true);	// get all quadrants in work cache
 
 		// Something to do (work cache is not empty)? 
-		if (diskWorkCacheMap.size() > 0)
+		if (!diskWorkCacheMap.empty())
 		{
 			TheWorld_Utils::GuardProfiler profiler(std::string("generateDetailDataForQuadrants ") + __FUNCTION__, "Manage Work cache");
 			PLOG_VERBOSE << "SERVER PROCEDURAL TERRAIN GENERATION Started";
@@ -2142,7 +2141,7 @@ namespace TheWorld_MapManager
 			std::map<TheWorld_Utils::QuadrantPos, bool> neighbourAddedToCache;
 			
 			// quadrants generation happens in blocks of maxNumQuadrantToProcess to avoid memory overflow in one cycle: diskWorkCacheMap is cleared from processed quadrants at the end of every cycle
-			while (diskWorkCacheMap.size() > 0)
+			while (!diskWorkCacheMap.empty())
 			{
 				std::vector<TheWorld_Utils::QuadrantPos> workedDiskCacheMap;
 				std::map<TheWorld_Utils::QuadrantPos, TheWorld_Utils::MeshCacheBuffer*> currentCycleWorkCacheMap;
@@ -2172,7 +2171,7 @@ namespace TheWorld_MapManager
 				//
 				
 				// Loop to generate heights in quadrants if required: for every quadrant updated we insert in Work Cache all its neighbours and check again updated Work Cache for heights needed and to permit correct blending between neighbours
-				if (currentCycleWorkCacheMap.size() > 0)
+				if (!currentCycleWorkCacheMap.empty())
 				{
 					bool heightGenerationCompleted = false;
 					while (!heightGenerationCompleted)
@@ -2300,7 +2299,7 @@ namespace TheWorld_MapManager
 						// save work done until now in work cache to restart next time
 						TheWorld_Utils::MeshCacheBuffer* cache = cacheMapItem.second;
 						TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData* internalQuadrantData = cache->internalCacheQuadrantData();
-						if (cache->getMeshId().size() == 0)
+						if (cache->getMeshId().empty())
 							cacheMapItem.second->refreshInternalCacheQuadrantDataFromDisk(true, false, false);
 						std::string buffer;
 						cache->setBufferFromCacheQuadrantData(cache->getNumVerticesPerSize(), *internalQuadrantData, buffer);
@@ -2319,7 +2318,7 @@ namespace TheWorld_MapManager
 				// *** VERTEX BLENDING ON BORDERS ***
 				//
 
-				if (currentCycleWorkCacheMap.size() > 0)
+				if (!currentCycleWorkCacheMap.empty())
 				{
 #define NUM_BLENDING_CYCLES	2
 					// Loop to blend all quadrant in the Work Cache
@@ -2506,7 +2505,7 @@ namespace TheWorld_MapManager
 						// save work done until now in work cache to restart next time
 						TheWorld_Utils::MeshCacheBuffer* cache = cacheMapItem.second;
 						TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData* internalQuadrantData = cache->internalCacheQuadrantData();
-						if (cache->getMeshId().size() == 0)
+						if (cache->getMeshId().empty())
 							cacheMapItem.second->refreshInternalCacheQuadrantDataFromDisk(true, false, false);
 						std::string buffer;
 						cache->setBufferFromCacheQuadrantData(cache->getNumVerticesPerSize(), *internalQuadrantData, buffer);
@@ -2533,7 +2532,7 @@ namespace TheWorld_MapManager
 				// *** WE HAVE ENDED MODIFYING ALTITUDES SO WE ADJUST MIN/MAX HEIGHTS INFO FOR QUADRANT AND BORDERS ***
 				//
 
-				if (currentCycleWorkCacheMap.size() > 0)
+				if (!currentCycleWorkCacheMap.empty())
 				{
 					processingItem = 0;
 
@@ -2571,7 +2570,7 @@ namespace TheWorld_MapManager
 						// save work done until now in work cache to restart next time
 						TheWorld_Utils::MeshCacheBuffer* cache = cacheMapItem.second;
 						TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData* internalQuadrantData = cache->internalCacheQuadrantData();
-						if (cache->getMeshId().size() == 0)
+						if (cache->getMeshId().empty())
 							cacheMapItem.second->refreshInternalCacheQuadrantDataFromDisk(true, false, false);
 						std::string buffer;
 						cache->setBufferFromCacheQuadrantData(cache->getNumVerticesPerSize(), *internalQuadrantData, buffer);
@@ -2591,7 +2590,7 @@ namespace TheWorld_MapManager
 				//
 				
 				// Preparing data for globalmap generation client side
-				if (currentCycleWorkCacheMap.size() > 0)
+				if (!currentCycleWorkCacheMap.empty())
 				{
 					TimerMcs clock;
 					clock.tick();
@@ -2678,7 +2677,7 @@ namespace TheWorld_MapManager
 				// *** WRITE QUADRANTS IN DISK CACHE (BOTH WORK AND NORMAL) ***
 				//
 				
-				if (currentCycleWorkCacheMap.size() > 0)
+				if (!currentCycleWorkCacheMap.empty())
 				{
 					while (true)
 					{
@@ -2757,7 +2756,7 @@ namespace TheWorld_MapManager
 			//
 
 			// Wait for client to complete its work on quadrants (splatmap/globalmap generation) before clearing Work Cache
-			while (s_mapInitMap[numVerticesPerSize][level]->m_needingClientWorkQuadrants.size() > 0 || s_mapInitMap[numVerticesPerSize][level]->m_alignCacheAndDbThreadRequiredExit)
+			while (!s_mapInitMap[numVerticesPerSize][level]->m_needingClientWorkQuadrants.empty() || s_mapInitMap[numVerticesPerSize][level]->m_alignCacheAndDbThreadRequiredExit)
 			{
 				tw_sleep_ms(10);
 			}
@@ -2810,9 +2809,9 @@ namespace TheWorld_MapManager
 				std::string meshIdWorkDir = cacheWorkDir.getMeshIdFromDisk(true);
 				TheWorld_Utils::MeshCacheBuffer cache = TheWorld_Utils::MeshCacheBuffer(_cacheDir, mapName, pos.getGridStepInWU(), pos.getNumVerticesPerSize(), pos.getLevel(), pos.getLowerXGridVertex(), pos.getLowerZGridVertex());
 				std::string meshId = cache.getMeshIdFromDisk(false);
-				if (meshId.size() ==  0)
+				if (meshId.empty())
 					useWorkDir = true;		// Quadrant not present in main disk cache, so we need to read data from work dir and process it for height generation (if it is not found we must generate heigths as an empty quadrant)
-				else if (meshIdWorkDir.size() == 0)
+				else if (meshIdWorkDir.empty())
 					useWorkDir = false;		// Quadrant present in main disk cache but not present in work dir, so we need to read data from main disk cache and process it for height generation (if it is not found we must generate heigths as an empty quadrant)
 				else
 				{
@@ -2852,7 +2851,7 @@ namespace TheWorld_MapManager
 		m_DBInterface->getAllQuadrants(cacheDir, mapName, gridStepInWU, numVerticesPerSize, level, diskCacheMap, t);					// read all new quadrants from DB that have been modified since last time we aligned cache and DB, to avoid reprocessing quadrants that have not changed since last time
 
 		size_t progr = 0;
-		if (diskCacheMap.size() > 0)
+		if (!diskCacheMap.empty())
 		{
 			for (auto& cache : diskCacheMap)
 			{
@@ -2898,7 +2897,7 @@ namespace TheWorld_MapManager
 		//const char* p1 = dbMeshId.c_str();
 		//size = memcmp(diskCacheMeshId.c_str(), dbMeshId.c_str(), size);
 
-		if (diskCacheMeshId.size() == 0 && dbMeshId.size() == 0)
+		if (diskCacheMeshId.empty() && dbMeshId.empty())
 		{
 			// no info of the terrain in cache nor in the db
 			
@@ -2919,7 +2918,7 @@ namespace TheWorld_MapManager
 
 			//ret = MAPMANAGER_UPDATED_CACHE_AND_DB;
 		}
-		else if (diskCacheMeshId.size() == 0)
+		else if (diskCacheMeshId.empty())
 		{
 			// info of the terrain is only in DB: we write work cache with DB info to generate heights etc.
 			PLOG_DEBUG << "Align CACHE <==> DB - Start aligning " << cache.getCacheIdStr() << " DB ==> Work Cache - Quadrant info is only in DB, writing work Cache to generate heights, etc.";
@@ -2932,7 +2931,7 @@ namespace TheWorld_MapManager
 			else
 				ret = MAPMANAGER_STOPPED;
 		}
-		else if (dbMeshId.size() == 0)
+		else if (dbMeshId.empty())
 		{
 			//bool emptyBuffer = cache.isEmptyBuffer(diskCacheMeshId);
 			//
@@ -3025,7 +3024,7 @@ namespace TheWorld_MapManager
 
 		TheWorld_Utils::TerrainEdit* terrainEditToClient = nullptr;
 		bool clientCacheValid = false;
-		if (clientMeshId.size() > 0)
+		if (!clientMeshId.empty())
 		{
 			if (clientMeshId == serverMeshId)
 			{
@@ -3041,7 +3040,7 @@ namespace TheWorld_MapManager
 				}
 			}
 			else
-				if (serverMeshId.size() == 0 || cache.firstMeshIdMoreRecentRef(clientMeshId, serverMeshId))
+				if (serverMeshId.empty() || cache.firstMeshIdMoreRecentRef(clientMeshId, serverMeshId))
 					clientCacheValid = true;
 		}
 		
@@ -3065,7 +3064,7 @@ namespace TheWorld_MapManager
 			clientMeshId = serverMeshId;
 			cache.readBufferFromDisk(serverMeshId, replyBuffer);
 
-			if (serverMeshId.size() == 0 || replyBuffer.size() == 0)
+			if (serverMeshId.empty() || replyBuffer.empty())
 			{
 				// client and server cache are not valid
 				//TheWorld_Utils::MemoryBuffer emptyBuffer;
@@ -3283,7 +3282,7 @@ namespace TheWorld_MapManager
 		string filePath = fileInput;
 
 		SHPHandle handle = SHPOpen(filePath.c_str(), "rb");
-		if (handle != 0)
+		if (handle != nullptr)
 		{
 			throw(MapManagerException(__FUNCTION__, string("File " + filePath + " not found").c_str()));
 		}
@@ -3525,7 +3524,7 @@ namespace TheWorld_MapManager
 
 		if (writeReport) outFile.close();
 
-		m_DBInterface->addWDAndVertices(NULL, vectGridVertices);
+		m_DBInterface->addWDAndVertices(nullptr, vectGridVertices);
 
 		
 		if (instrumented()) clock.printDuration(__FUNCTION__);
@@ -3583,7 +3582,7 @@ namespace TheWorld_MapManager
 		// I N T E R P O L A T I O N : we use the "inverse distance weighted" algorithm
 		// rapporto tra la sommatoria per ogni punto da interpolare di altitudine su distanza dal punto target e la sommatoria di 1 su distanza dal punto target
 
-		if (vectGridVertex.size() == 0)
+		if (vectGridVertex.empty())
 			return 0.0;
 		
 		float numerator = 0.0, denominator = 0.0;
@@ -3729,7 +3728,7 @@ double LoadGISMap_interpolateAltitudeOfGridPOint(vector<TheWorld_MapManager::Map
 	//vector<TheWorld_MapManager::GISPoint> GISPoints = GISPointsAffectingGridPoints[idxGridPoint];
 	// DEBUG
 
-	if (GISPointsAffectingGridPoints[idxGridPoint].size() == 0)
+	if (GISPointsAffectingGridPoints[idxGridPoint].empty())
 		return 0.0;
 
 	double numerator = 0.0, denominator = 0.0;

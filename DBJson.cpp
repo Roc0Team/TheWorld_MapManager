@@ -1,10 +1,8 @@
-#include "pch.h"
 #include "DBJson.h"
 #include "Profiler.h"
 
 #include "base64.h"
 
-#include "json/json.h"
 #include <iostream>
 #include <fstream>
 #include <filesystem>
@@ -22,7 +20,7 @@ namespace TheWorld_MapManager
 		std::recursive_mutex& exclusiveDBAccessMutex = DBInterface::getExclusiveDBAccessMutex();
 		std::lock_guard<std::recursive_mutex> lock(exclusiveDBAccessMutex);
 
-		if (g_mapConfFilePath.length() == 0)
+		if (g_mapConfFilePath.empty())
 		{
 			std::string confFilePath = tw_path_join(dataPath(), "Conf", "DBJson.json");
 			std::ifstream jsonFile(confFilePath);
@@ -168,7 +166,7 @@ namespace TheWorld_MapManager
 		
 		std::chrono::system_clock::time_point textureRectTime;
 
-		if (dataPath().length() == 0)
+		if (dataPath().empty())
 			throw(MapManagerExceptionDBExceptionNotInitialized(__FUNCTION__));
 
 		std::string textureRectDirPath = getTextureRectDirPath(gridStepInWU, numVerticesPerSize, textureRectPos.getLevel());
@@ -204,7 +202,7 @@ namespace TheWorld_MapManager
 	{
 		// textureRectTime: -1 = value not set, 0 = all quadrants contained are empty, else time_t of the most recent quadrant
 
-		if (dataPath().length() == 0)
+		if (dataPath().empty())
 			throw(MapManagerExceptionDBExceptionNotInitialized(__FUNCTION__));
 
 		std::string textureRectDirPath = getTextureRectDirPath(gridStepInWU, numVerticesPerSize, textureRectPos.getLevel());
@@ -239,7 +237,7 @@ namespace TheWorld_MapManager
 
 	std::string DBJson::getQuadrantHash(float gridStepInWU, size_t numVerticesPerSize, size_t level, float lowerXGridVertex, float lowerZGridVertex, enum DBInterface::QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType)
 	{
-		if (dataPath().length() == 0)
+		if (dataPath().empty())
 			throw(MapManagerExceptionDBExceptionNotInitialized(__FUNCTION__));
 
 		status = DBInterface::QuadrantStatus::Complete;
@@ -260,7 +258,7 @@ namespace TheWorld_MapManager
 
 	bool DBJson::writeQuadrantToDB(TheWorld_Utils::MeshCacheBuffer& cache, TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData& cacheQuadrantData, std::string strBuffer, enum QuadrantVertexStoreType vertexStoreType, bool& stop)
 	{
-		if (dataPath().length() == 0)
+		if (dataPath().empty())
 			throw(MapManagerExceptionDBExceptionNotInitialized(__FUNCTION__));
 
 		TheWorld_Utils::GuardProfiler profiler(std::string("writeQuadrantToDB ") + __FUNCTION__, "ALL");
@@ -303,7 +301,7 @@ namespace TheWorld_MapManager
 		root["hash_binary"] = encoded;
 
 		Json::Value rootTerrainData;
-		if (cacheQuadrantData.terrainEditValues->size() > 0)
+		if (!cacheQuadrantData.terrainEditValues->empty())
 		{
 			TheWorld_Utils::TerrainEdit terrainEdit;
 			terrainEdit.deserialize(*cacheQuadrantData.terrainEditValues);

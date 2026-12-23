@@ -156,7 +156,7 @@ namespace TheWorld_MapManager
 		COORD m_startCursorPosition;
 		COORD m_cursorPosition;
 #else
-		void printFixedPartOfLine(const char*classname, const char *functionname, const char* m, consoleDebugUtil*pPreviousPos = NULL) const
+		void printFixedPartOfLine(const char*classname, const char *functionname, const char* m, consoleDebugUtil*pPreviousPos = nullptr) const
 		{
 			if (!m_debugMode)
 				return;
