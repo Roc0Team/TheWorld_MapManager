@@ -61,7 +61,7 @@ namespace TheWorld_MapManager
 		int rc = sqlite3_step(dbOps.getStmt());
 		dbOps.releaseLock();
 		if (rc == SQLITE_ROW)
-			paramValue = (char *)sqlite3_column_text(dbOps.getStmt(), 0);
+			paramValue = const_cast<char*>(reinterpret_cast<const char*>(sqlite3_column_text(dbOps.getStmt(), 0)));
 		dbOps.finalizeStmt();
 
 		return paramValue;
@@ -126,10 +126,10 @@ namespace TheWorld_MapManager
 				+ "," + std::to_string(pWD->getAzimuth())
 				+ "," + std::to_string(pWD->getAzimuthDegree())
 				+ "," + std::to_string(pWD->getLevel())
-				+ "," + std::to_string((int)pWD->getType())
+				+ "," + std::to_string(static_cast<int>(pWD->getType()))
 				+ "," + std::to_string(pWD->getStrength())
 				+ "," + std::to_string(pWD->getAOE())
-				+ "," + std::to_string((int)pWD->getFunctionType())
+				+ "," + std::to_string(static_cast<int>(pWD->getFunctionType()))
 				+ ");";
 			dbOps->acquireLock();
 			int rc = sqlite3_exec(dbOps->getConn(), sql.c_str(), nullptr, nullptr, nullptr);
@@ -145,7 +145,7 @@ namespace TheWorld_MapManager
 		/*
 		* INSERT in table GridVertex
 		*/
-		int numVertices = (int)vectGridVertices.size();
+		int numVertices = static_cast<int>(vectGridVertices.size());
 		int idx = 0;
 		int affectedByWD = 0;
 		int notAffectedByWD = 0;
@@ -248,7 +248,7 @@ namespace TheWorld_MapManager
 		/*
 		* INSERT in table GridVertex_WD affecting WD
 		*/
-		int numAffectedVertices = (int)GridVertexRowId.size();
+		int numAffectedVertices = static_cast<int>(GridVertexRowId.size());
 		idx = 0;
 		inserted = 0;
 		if (consoleDebugMode()) _consoleDebugUtil.printFixedPartOfLine(classname(), __FUNCTION__, "Writing affected vertices to GridVertex_WD Table: ");
@@ -434,7 +434,7 @@ namespace TheWorld_MapManager
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to delete from GridVertex_WD table!", sqlite3_errmsg(dbOps->getConn()), rc));
 			dbOps->finalizeStmt();
 
-			int numVerticesAffectedByWD = (int)GridVertexAffectedByWD.size();
+			int numVerticesAffectedByWD = static_cast<int>(GridVertexAffectedByWD.size());
 			
 			if (numDeleted != numVerticesAffectedByWD)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "Impossible 2!", sqlite3_errmsg(dbOps->getConn()), rc));
@@ -560,7 +560,7 @@ namespace TheWorld_MapManager
 			dbOps = &temporarydbOps;
 		}
 
-		int numVertices = (int)iteratedModifiedVerticesMap.size();
+		int numVertices = static_cast<int>(iteratedModifiedVerticesMap.size());
 		for (int idx = 0; idx < numVertices; idx++)
 		{
 			string sql = "DELETE FROM GridVertex_Mod WHERE VertexRowId = %s;";
@@ -600,17 +600,17 @@ namespace TheWorld_MapManager
 		if (rc != SQLITE_ROW)
 			throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to read vertex with rowid from GridVertex table!", sqlite3_errmsg(dbOps.getConn()), rc));
 		
-		gridVertex.setInternalValues((float)sqlite3_column_double(dbOps.getStmt(), 0),	// PosX
-			(float)sqlite3_column_double(dbOps.getStmt(), 1),							// PosY
-			(float)sqlite3_column_double(dbOps.getStmt(), 2),							// PosZ
-			(float)sqlite3_column_double(dbOps.getStmt(), 3),							// Radius
-			(float)sqlite3_column_double(dbOps.getStmt(), 4),							// Azimuth
+		gridVertex.setInternalValues(static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 0)),	// PosX
+			static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 1)),							// PosY
+			static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 2)),							// PosZ
+			static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 3)),							// Radius
+			static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 4)),							// Azimuth
 			sqlite3_column_int(dbOps.getStmt(), 5),										// Level
-			(float)sqlite3_column_int(dbOps.getStmt(), 6),								// InitialAltitude
+			static_cast<float>(sqlite3_column_int(dbOps.getStmt(), 6)),								// InitialAltitude
 			vertexRowid,																// rowid
-			sqlite3_column_type(dbOps.getStmt(), 7) == SQLITE_NULL ? 0 : (float)sqlite3_column_double(dbOps.getStmt(), 7),		// NormX
-			sqlite3_column_type(dbOps.getStmt(), 8) == SQLITE_NULL ? 0 : (float)sqlite3_column_double(dbOps.getStmt(), 8),		// NormY
-			sqlite3_column_type(dbOps.getStmt(), 9) == SQLITE_NULL ? 0 : (float)sqlite3_column_double(dbOps.getStmt(), 9),		// NormZ
+			sqlite3_column_type(dbOps.getStmt(), 7) == SQLITE_NULL ? 0 : static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 7)),		// NormX
+			sqlite3_column_type(dbOps.getStmt(), 8) == SQLITE_NULL ? 0 : static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 8)),		// NormY
+			sqlite3_column_type(dbOps.getStmt(), 9) == SQLITE_NULL ? 0 : static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 9)),		// NormZ
 			sqlite3_column_type(dbOps.getStmt(), 10) == SQLITE_NULL ? -1 : sqlite3_column_int(dbOps.getStmt(), 10),	// ColorR
 			sqlite3_column_type(dbOps.getStmt(), 11) == SQLITE_NULL ? -1 : sqlite3_column_int(dbOps.getStmt(), 11),	// ColorG
 			sqlite3_column_type(dbOps.getStmt(), 12) == SQLITE_NULL ? -1 : sqlite3_column_int(dbOps.getStmt(), 12),	// ColorB
@@ -642,16 +642,16 @@ namespace TheWorld_MapManager
 			throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to read vertex with posX, posZ, level from GridVertex table!", sqlite3_errmsg(dbOps.getConn()), rc));
 
 		gridVertex.setInternalValues(gridVertex.posX(),
-			(float)sqlite3_column_double(dbOps.getStmt(), 0),	// PosY
+			static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 0)),	// PosY
 			gridVertex.posZ(),
-			(float)sqlite3_column_double(dbOps.getStmt(), 1),	// Radius
-			(float)sqlite3_column_double(dbOps.getStmt(), 2),	// Azimuth
+			static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 1)),	// Radius
+			static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 2)),	// Azimuth
 			gridVertex.level(),									// Level
-			(float)sqlite3_column_int(dbOps.getStmt(), 3),		// InitialAltitude
-			(int64_t)sqlite3_column_int64(dbOps.getStmt(), 4),	// rowid
-			sqlite3_column_type(dbOps.getStmt(), 5) == SQLITE_NULL ? 0 : (float)sqlite3_column_double(dbOps.getStmt(), 5),		// NormX
-			sqlite3_column_type(dbOps.getStmt(), 6) == SQLITE_NULL ? 0 : (float)sqlite3_column_double(dbOps.getStmt(), 6),		// NormY
-			sqlite3_column_type(dbOps.getStmt(), 7) == SQLITE_NULL ? 0 : (float)sqlite3_column_double(dbOps.getStmt(), 7),		// NormZ
+			static_cast<float>(sqlite3_column_int(dbOps.getStmt(), 3)),		// InitialAltitude
+			static_cast<int64_t>(sqlite3_column_int64(dbOps.getStmt(), 4)),	// rowid
+			sqlite3_column_type(dbOps.getStmt(), 5) == SQLITE_NULL ? 0 : static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 5)),		// NormX
+			sqlite3_column_type(dbOps.getStmt(), 6) == SQLITE_NULL ? 0 : static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 6)),		// NormY
+			sqlite3_column_type(dbOps.getStmt(), 7) == SQLITE_NULL ? 0 : static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 7)),		// NormZ
 			sqlite3_column_type(dbOps.getStmt(), 8) == SQLITE_NULL ? -1 : sqlite3_column_int(dbOps.getStmt(), 8),	// ColorR
 			sqlite3_column_type(dbOps.getStmt(), 9) == SQLITE_NULL ? -1 : sqlite3_column_int(dbOps.getStmt(), 9),	// ColorG
 			sqlite3_column_type(dbOps.getStmt(), 10) == SQLITE_NULL ? -1 : sqlite3_column_int(dbOps.getStmt(), 10),	// ColorB
@@ -731,17 +731,17 @@ namespace TheWorld_MapManager
 		{
 			//tw_sleep_ms(0);
 			GridVertex gridVertex;
-			gridVertex.setInternalValues((float)sqlite3_column_double(dbOps.getStmt(), 0),	// PosX
-				(float)sqlite3_column_double(dbOps.getStmt(), 1),							// PosY
-				(float)sqlite3_column_double(dbOps.getStmt(), 2),							// PosZ
-				(float)sqlite3_column_double(dbOps.getStmt(), 3),							// Radius
-				(float)sqlite3_column_double(dbOps.getStmt(), 4),							// Azimuth
+			gridVertex.setInternalValues(static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 0)),	// PosX
+				static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 1)),							// PosY
+				static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 2)),							// PosZ
+				static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 3)),							// Radius
+				static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 4)),							// Azimuth
 				sqlite3_column_int(dbOps.getStmt(), 5),										// Level
-				(float)sqlite3_column_int(dbOps.getStmt(), 6),								// InitialAltitude
-				(int64_t)sqlite3_column_int64(dbOps.getStmt(), 7),							// rowid
-				sqlite3_column_type(dbOps.getStmt(), 8) == SQLITE_NULL ? 0 : (float)sqlite3_column_double(dbOps.getStmt(), 8),		// NormX
-				sqlite3_column_type(dbOps.getStmt(), 9) == SQLITE_NULL ? 0 : (float)sqlite3_column_double(dbOps.getStmt(), 9),		// NormY
-				sqlite3_column_type(dbOps.getStmt(), 10) == SQLITE_NULL ? 0 : (float)sqlite3_column_double(dbOps.getStmt(), 10),	// NormZ
+				static_cast<float>(sqlite3_column_int(dbOps.getStmt(), 6)),								// InitialAltitude
+				static_cast<int64_t>(sqlite3_column_int64(dbOps.getStmt(), 7)),							// rowid
+				sqlite3_column_type(dbOps.getStmt(), 8) == SQLITE_NULL ? 0 : static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 8)),		// NormX
+				sqlite3_column_type(dbOps.getStmt(), 9) == SQLITE_NULL ? 0 : static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 9)),		// NormY
+				sqlite3_column_type(dbOps.getStmt(), 10) == SQLITE_NULL ? 0 : static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 10)),	// NormZ
 				sqlite3_column_type(dbOps.getStmt(), 11) == SQLITE_NULL ? -1 : sqlite3_column_int(dbOps.getStmt(), 11),				// ColorR
 				sqlite3_column_type(dbOps.getStmt(), 12) == SQLITE_NULL ? -1 : sqlite3_column_int(dbOps.getStmt(), 12),				// ColorG
 				sqlite3_column_type(dbOps.getStmt(), 13) == SQLITE_NULL ? -1 : sqlite3_column_int(dbOps.getStmt(), 13),				// ColorB
@@ -779,16 +779,16 @@ namespace TheWorld_MapManager
 			throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to read WorldDefiner!", sqlite3_errmsg(dbOps.getConn()), rc));
 		if (rc == SQLITE_ROW)
 		{
-			wd.setInternalValues((float)sqlite3_column_double(dbOps.getStmt(), 0),	// PosX
-				(float)sqlite3_column_double(dbOps.getStmt(), 1),					// PosZ
+			wd.setInternalValues(static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 0)),	// PosX
+				static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 1)),					// PosZ
 				sqlite3_column_int(dbOps.getStmt(), 2),								// level
-				(WDType)sqlite3_column_int(dbOps.getStmt(), 3),						// Type
-				(float)sqlite3_column_double(dbOps.getStmt(), 4),					// radius
-				(float)sqlite3_column_double(dbOps.getStmt(), 5),					// azimuth
-				(float)sqlite3_column_double(dbOps.getStmt(), 6),					// azimuthDegree
-				(float)sqlite3_column_double(dbOps.getStmt(), 7),					// Strength
-				(float)sqlite3_column_double(dbOps.getStmt(), 8),					// AOE
-				(WDFunctionType)sqlite3_column_int(dbOps.getStmt(), 9),				// FunctionType
+				static_cast<WDType>(sqlite3_column_int(dbOps.getStmt(), 3)),						// Type
+				static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 4)),					// radius
+				static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 5)),					// azimuth
+				static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 6)),					// azimuthDegree
+				static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 7)),					// Strength
+				static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 8)),					// AOE
+				static_cast<WDFunctionType>(sqlite3_column_int(dbOps.getStmt(), 9)),				// FunctionType
 				wdRowid);															// rowid
 		}
 		dbOps.finalizeStmt();
@@ -804,7 +804,7 @@ namespace TheWorld_MapManager
 		DBSQLLiteOps dbOps(dbFilePath());
 		dbOps.init();
 		string sql = "SELECT rowid FROM WorldDefiner WHERE PosX = %s AND PosZ=%s AND Level = %s AND Type = %s;";
-		string sql1 = dbOps.completeSQL(sql.c_str(), to_string(posX).c_str(), to_string(posZ).c_str(), to_string(level).c_str(), to_string((int)type).c_str());
+		string sql1 = dbOps.completeSQL(sql.c_str(), to_string(posX).c_str(), to_string(posZ).c_str(), to_string(level).c_str(), to_string(static_cast<int>(type)).c_str());
 		dbOps.prepareStmt(sql1.c_str());
 		dbOps.acquireLock();
 		int rc = sqlite3_step(dbOps.getStmt());
@@ -881,7 +881,7 @@ namespace TheWorld_MapManager
 			
 			vector<int64_t> vectWDRowId;
 			getWDRowIdForVertex(VertexRowId, vectWDRowId);
-			int numAffectingWDRowid = (int)vectWDRowId.size();
+			int numAffectingWDRowid = static_cast<int>(vectWDRowId.size());
 			for (int idx = 0; idx < numAffectingWDRowid; idx++)
 			{
 				WorldDefiner wd;
@@ -923,7 +923,7 @@ namespace TheWorld_MapManager
 
 			vector<int64_t> vectWDRowId;
 			getWDRowIdForVertex(VertexRowId, vectWDRowId);
-			int numAffectingWDRowid = (int)vectWDRowId.size();
+			int numAffectingWDRowid = static_cast<int>(vectWDRowId.size());
 			for (int idx = 0; idx < numAffectingWDRowid; idx++)
 			{
 				WorldDefiner wd;
@@ -955,8 +955,8 @@ namespace TheWorld_MapManager
 			throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to read Quadrant Hash!", sqlite3_errmsg(dbOps.getConn()), rc));
 		if (rc == SQLITE_ROW)
 		{
-			h = std::string((char*)sqlite3_column_blob(dbOps.getStmt(), 0), sqlite3_column_bytes(dbOps.getStmt(), 0));
-			std::string s = (char*)sqlite3_column_text(dbOps.getStmt(), 1);
+			h = std::string(const_cast<char*>(reinterpret_cast<const char*>(sqlite3_column_blob(dbOps.getStmt(), 0))), sqlite3_column_bytes(dbOps.getStmt(), 0));
+			std::string s = const_cast<char*>(reinterpret_cast<const char*>(sqlite3_column_text(dbOps.getStmt(), 1)));
 			if (s == "C")
 				status = DBInterface::QuadrantStatus::Complete;
 			else if (s == "L")
@@ -965,7 +965,7 @@ namespace TheWorld_MapManager
 				status = DBInterface::QuadrantStatus::Empty;
 			else
 				throw(MapManagerExceptionDBException(__FUNCTION__, std::string(std::string("DB SQLite unexpected status ") + s + "!").c_str(), sqlite3_errmsg(dbOps.getConn()), rc));
-			s = (const char*)sqlite3_column_text(dbOps.getStmt(), 2);
+			s = reinterpret_cast<const char*>(sqlite3_column_text(dbOps.getStmt(), 2));
 			if (s == "X")
 				vertexStoreType = DBInterface::QuadrantVertexStoreType::eXtended;
 			else if (s == "C")
@@ -1026,7 +1026,7 @@ namespace TheWorld_MapManager
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind Quadrant.GridStepInWU failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
-			rc = sqlite3_bind_int(dbOps->getStmt(), 2, (int)vertexPerSize);
+			rc = sqlite3_bind_int(dbOps->getStmt(), 2, static_cast<int>(vertexPerSize));
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind Quadrant.VertexPerSize failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
@@ -1055,7 +1055,7 @@ namespace TheWorld_MapManager
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind Quadrant.Status failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
-			rc = sqlite3_bind_blob(dbOps->getStmt(), 9, hash.c_str(), (int)hash.size(), SQLITE_TRANSIENT);
+			rc = sqlite3_bind_blob(dbOps->getStmt(), 9, hash.c_str(), static_cast<int>(hash.size()), SQLITE_TRANSIENT);
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind Quadrant.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
@@ -1086,7 +1086,7 @@ namespace TheWorld_MapManager
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind Quadrant.Status failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
-			rc = sqlite3_bind_blob(dbOps->getStmt(), 2, hash.c_str(), (int)hash.size(), SQLITE_TRANSIENT);
+			rc = sqlite3_bind_blob(dbOps->getStmt(), 2, hash.c_str(), static_cast<int>(hash.size()), SQLITE_TRANSIENT);
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind Quadrant.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
@@ -1103,7 +1103,7 @@ namespace TheWorld_MapManager
 
 			sql = "DELETE FROM QuadrantLoading WHERE Hash = ?;";
 			dbOps->prepareStmt(sql.c_str());
-			rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), (int)hash.size(), SQLITE_TRANSIENT);
+			rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), static_cast<int>(hash.size()), SQLITE_TRANSIENT);
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantLoading.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 			rc = dbOps->execStmt();
@@ -1113,7 +1113,7 @@ namespace TheWorld_MapManager
 
 			sql = "DELETE FROM TerrainQuadrant WHERE Hash = ?;";
 			dbOps->prepareStmt(sql.c_str());
-			rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), (int)hash.size(), SQLITE_TRANSIENT);
+			rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), static_cast<int>(hash.size()), SQLITE_TRANSIENT);
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind TerrainQuadrant.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 			rc = dbOps->execStmt();
@@ -1130,7 +1130,7 @@ namespace TheWorld_MapManager
 
 			sql = "SELECT LastXIdxLoaded, LastZIdxLoaded FROM QuadrantLoading WHERE Hash = ?;";
 			dbOps->prepareStmt(sql.c_str());
-			rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), (int)hash.size(), SQLITE_TRANSIENT);
+			rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), static_cast<int>(hash.size()), SQLITE_TRANSIENT);
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantLoading.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 			rc = dbOps->execStmt();
@@ -1160,7 +1160,7 @@ namespace TheWorld_MapManager
 		{
 			sql = "DELETE FROM QuadrantDataCompact WHERE Hash = ?;";
 			dbOps->prepareStmt(sql.c_str());
-			rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), (int)hash.size(), SQLITE_TRANSIENT);
+			rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), static_cast<int>(hash.size()), SQLITE_TRANSIENT);
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantDataCompact.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 			rc = dbOps->execStmt();
@@ -1191,7 +1191,7 @@ namespace TheWorld_MapManager
 
 				sql = "SELECT RowId FROM TerrainQuadrant WHERE Hash = ?;";
 				dbOps->prepareStmt(sql.c_str());
-				rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), (int)hash.size(), SQLITE_STATIC);
+				rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), static_cast<int>(hash.size()), SQLITE_STATIC);
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind TerrainQuadrant.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 				rc = dbOps->execStmt();
@@ -1259,11 +1259,11 @@ namespace TheWorld_MapManager
 				}
 				dbOps->prepareStmt(sql.c_str());
 
-				rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), (int)hash.size(), SQLITE_STATIC);
+				rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), static_cast<int>(hash.size()), SQLITE_STATIC);
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind TerrainQuadrant.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
-				rc = sqlite3_bind_int(dbOps->getStmt(), 2, (int)terrainEdit.terrainType);
+				rc = sqlite3_bind_int(dbOps->getStmt(), 2, static_cast<int>(terrainEdit.terrainType));
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind TerrainQuadrant.TerrainType failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
@@ -1356,7 +1356,7 @@ namespace TheWorld_MapManager
 					string sql = "INSERT OR REPLACE INTO NoiseValuesQuadrant (Hash, NoiseType, RotationType, NoiseSeed, Frequency, FractalType, FractalOctaves, FractalLacunarity, FractalGain, FractalWeightedStrength, FractalPingPongStrength, CellularDistanceFunction, CellularReturnType, CellularJitter, WarpNoiseDomainWarpType, WarpNoiseRotationType3D, WarpNoiseSeed, WarpNoiseDomainWarpAmp, WarpNoiseFrequency, WarpNoieseFractalType, WarpNoiseFractalOctaves, WarpNoiseFractalLacunarity, WarpNoiseFractalGain, Amplitude, ScaleFactor, DesideredMinHeight, DesideredMinHeigthMandatory) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);";
 
 					dbOps->prepareStmt(sql.c_str());
-					rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), (int)hash.size(), SQLITE_TRANSIENT);
+					rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), static_cast<int>(hash.size()), SQLITE_TRANSIENT);
 					if (rc != SQLITE_OK)
 						throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind NoiseValuesQuadrant.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 					rc = sqlite3_bind_int(dbOps->getStmt(), 2, terrainEdit.noise.noiseType);
@@ -1454,10 +1454,10 @@ namespace TheWorld_MapManager
 
 				string sql = "INSERT OR REPLACE INTO QuadrantDataCompact (Hash, Data) VALUES (?,?);";
 				dbOps->prepareStmt(sql.c_str());
-				rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), (int)hash.size(), SQLITE_TRANSIENT);
+				rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), static_cast<int>(hash.size()), SQLITE_TRANSIENT);
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantDataCompact.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
-				rc = sqlite3_bind_blob(dbOps->getStmt(), 2, strBuffer.c_str(), (int)strBuffer.size(), SQLITE_STATIC);
+				rc = sqlite3_bind_blob(dbOps->getStmt(), 2, strBuffer.c_str(), static_cast<int>(strBuffer.size()), SQLITE_STATIC);
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantDataCompact.Data failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 				rc = dbOps->execStmt();
@@ -1467,7 +1467,7 @@ namespace TheWorld_MapManager
 
 				sql = "DELETE FROM QuadrantLoading WHERE Hash = ?;";
 				dbOps->prepareStmt(sql.c_str());
-				rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), (int)hash.size(), SQLITE_TRANSIENT);
+				rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), static_cast<int>(hash.size()), SQLITE_TRANSIENT);
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantLoading.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 				rc = dbOps->execStmt();
@@ -1481,7 +1481,7 @@ namespace TheWorld_MapManager
 				rc = sqlite3_bind_text(dbOps->getStmt(), 1, str_status.c_str(), -1, SQLITE_TRANSIENT);
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind Quadrant.Status failed!", sqlite3_errmsg(dbOps->getConn()), rc));
-				rc = sqlite3_bind_blob(dbOps->getStmt(), 2, hash.c_str(), (int)hash.size(), SQLITE_TRANSIENT);
+				rc = sqlite3_bind_blob(dbOps->getStmt(), 2, hash.c_str(), static_cast<int>(hash.size()), SQLITE_TRANSIENT);
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind Quadrant.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 				rc = dbOps->execStmt();
@@ -1542,7 +1542,7 @@ namespace TheWorld_MapManager
 
 				size_t num = 0;
 				size_t numForLog = 0;
-				TheWorld_Utils::GuardProfiler* profiler1 = new TheWorld_Utils::GuardProfiler(std::string("writeQuadrantToDB 1 ") + __FUNCTION__, "GrideVertex Transaction");
+				auto* profiler1 = new TheWorld_Utils::GuardProfiler(std::string("writeQuadrantToDB 1 ") + __FUNCTION__, "GrideVertex Transaction");
 
 				for (size_t z = startIdxZ; z < vertexPerSize; z++)
 				{
@@ -1562,37 +1562,37 @@ namespace TheWorld_MapManager
 						if (!normalMapEmpty)
 						{
 							struct TheWorld_Utils::_RGB rgbNormal = cacheQuadrantData.normalsBuffer->_deprecated_get_at_ref<TheWorld_Utils::_RGB>(x, z, vertexPerSize);									// 0-255
-							normalX = (float)rgbNormal.r / 255;
-							normalY = (float)rgbNormal.g / 255;
-							normalZ = (float)rgbNormal.b / 255;
-							Eigen::Vector3d packedNormal((const double)normalX, (const double)normalY, (const double)normalZ);	// 0.0f-1.0f
+							normalX = static_cast<float>(rgbNormal.r) / 255;
+							normalY = static_cast<float>(rgbNormal.g) / 255;
+							normalZ = static_cast<float>(rgbNormal.b) / 255;
+							Eigen::Vector3d packedNormal(static_cast<const double>(normalX), static_cast<const double>(normalY), static_cast<const double>(normalZ));	// 0.0f-1.0f
 							Eigen::Vector3d normal = TheWorld_Utils::unpackNormal(packedNormal);
 							//float nx = (float)normal.x(), ny = (float)normal.y(), nz = (float)normal.z();
 							//normal.normalize();
-							normalX = (float)normal.x();	normalY = (float)normal.y();	normalZ = (float)normal.z();
+							normalX = static_cast<float>(normal.x());	normalY = static_cast<float>(normal.y());	normalZ = static_cast<float>(normal.z());
 						}
 						if (!splatMapEmpty)
 						{
 							struct TheWorld_Utils::_RGBA rgba = cacheQuadrantData.splatmapBuffer->_deprecated_get_at_ref<TheWorld_Utils::_RGBA>(x, z, vertexPerSize);
-							lowElevationTexAmount = (size_t)rgba.r;
-							highElevationTexAmount = (size_t)rgba.g;
-							dirtTexAmount = (size_t)rgba.b;
-							rocksTexAmount = (size_t)rgba.a;
+							lowElevationTexAmount = static_cast<size_t>(rgba.r);
+							highElevationTexAmount = static_cast<size_t>(rgba.g);
+							dirtTexAmount = static_cast<size_t>(rgba.b);
+							rocksTexAmount = static_cast<size_t>(rgba.a);
 						}
 						if (!colorMapEmpty)
 						{
 							struct TheWorld_Utils::_RGBA rgba = cacheQuadrantData.colormapBuffer->_deprecated_get_at_ref<TheWorld_Utils::_RGBA>(x, z, vertexPerSize);
-							colorR = (size_t)rgba.r;
-							colorG = (size_t)rgba.g;
-							colorB = (size_t)rgba.b;
-							colorA = (size_t)rgba.a;
+							colorR = static_cast<size_t>(rgba.r);
+							colorG = static_cast<size_t>(rgba.g);
+							colorB = static_cast<size_t>(rgba.b);
+							colorA = static_cast<size_t>(rgba.a);
 						}
 						if (!globalMapEmpty)
 						{
 							struct TheWorld_Utils::_RGB rgb = cacheQuadrantData.globalmapBuffer->_deprecated_get_at_ref<TheWorld_Utils::_RGB>(x, z, vertexPerSize);
-							globalMapR = (size_t)rgb.r;
-							globalMapG = (size_t)rgb.g;
-							globalMapB = (size_t)rgb.b;
+							globalMapR = static_cast<size_t>(rgb.r);
+							globalMapG = static_cast<size_t>(rgb.g);
+							globalMapB = static_cast<size_t>(rgb.b);
 						}
 
 						rc = sqlite3_bind_double(dbOps->getStmt(), 1, vertexPosX);
@@ -1672,19 +1672,19 @@ namespace TheWorld_MapManager
 						}
 						else
 						{
-							rc = sqlite3_bind_int(dbOps->getStmt(), 11, (int)colorR);
+							rc = sqlite3_bind_int(dbOps->getStmt(), 11, static_cast<int>(colorR));
 							if (rc != SQLITE_OK)
 								throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind GridVertex.ColorR failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
-							rc = sqlite3_bind_int(dbOps->getStmt(), 12, (int)colorG);
+							rc = sqlite3_bind_int(dbOps->getStmt(), 12, static_cast<int>(colorG));
 							if (rc != SQLITE_OK)
 								throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind GridVertex.ColorG failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
-							rc = sqlite3_bind_int(dbOps->getStmt(), 13, (int)colorB);
+							rc = sqlite3_bind_int(dbOps->getStmt(), 13, static_cast<int>(colorB));
 							if (rc != SQLITE_OK)
 								throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind GridVertex.ColorB failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
-							rc = sqlite3_bind_int(dbOps->getStmt(), 14, (int)colorA);
+							rc = sqlite3_bind_int(dbOps->getStmt(), 14, static_cast<int>(colorA));
 							if (rc != SQLITE_OK)
 								throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind GridVertex.ColorA failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 						}
@@ -1709,19 +1709,19 @@ namespace TheWorld_MapManager
 						}
 						else
 						{
-							rc = sqlite3_bind_int(dbOps->getStmt(), 15, (int)lowElevationTexAmount);
+							rc = sqlite3_bind_int(dbOps->getStmt(), 15, static_cast<int>(lowElevationTexAmount));
 							if (rc != SQLITE_OK)
 								throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind GridVertex.LowElevationTexAmount failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
-							rc = sqlite3_bind_int(dbOps->getStmt(), 16, (int)highElevationTexAmount);
+							rc = sqlite3_bind_int(dbOps->getStmt(), 16, static_cast<int>(highElevationTexAmount));
 							if (rc != SQLITE_OK)
 								throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind GridVertex.HighElevationTexAmount failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
-							rc = sqlite3_bind_int(dbOps->getStmt(), 17, (int)dirtTexAmount);
+							rc = sqlite3_bind_int(dbOps->getStmt(), 17, static_cast<int>(dirtTexAmount));
 							if (rc != SQLITE_OK)
 								throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind GridVertex.DirtTexAmount failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
-							rc = sqlite3_bind_int(dbOps->getStmt(), 18, (int)rocksTexAmount);
+							rc = sqlite3_bind_int(dbOps->getStmt(), 18, static_cast<int>(rocksTexAmount));
 							if (rc != SQLITE_OK)
 								throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind GridVertex.RocksTexAmount failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 						}
@@ -1742,15 +1742,15 @@ namespace TheWorld_MapManager
 						}
 						else
 						{
-							rc = sqlite3_bind_int(dbOps->getStmt(), 19, (int)globalMapR);
+							rc = sqlite3_bind_int(dbOps->getStmt(), 19, static_cast<int>(globalMapR));
 							if (rc != SQLITE_OK)
 								throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind GridVertex.GlobalMapR failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
-							rc = sqlite3_bind_int(dbOps->getStmt(), 20, (int)globalMapG);
+							rc = sqlite3_bind_int(dbOps->getStmt(), 20, static_cast<int>(globalMapG));
 							if (rc != SQLITE_OK)
 								throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind GridVertex.GlobalMapG failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
-							rc = sqlite3_bind_int(dbOps->getStmt(), 21, (int)globalMapB);
+							rc = sqlite3_bind_int(dbOps->getStmt(), 21, static_cast<int>(globalMapB));
 							if (rc != SQLITE_OK)
 								throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind GridVertex.GlobalMapB failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 						}
@@ -1761,15 +1761,15 @@ namespace TheWorld_MapManager
 
 						dbOps->resetStmt();
 
-						rc = sqlite3_bind_blob(stmt, 1, hash.c_str(), (int)hash.size(), SQLITE_TRANSIENT);
+						rc = sqlite3_bind_blob(stmt, 1, hash.c_str(), static_cast<int>(hash.size()), SQLITE_TRANSIENT);
 						if (rc != SQLITE_OK)
 							throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantLoading.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
-						rc = sqlite3_bind_int(stmt, 2, (int)x);
+						rc = sqlite3_bind_int(stmt, 2, static_cast<int>(x));
 						if (rc != SQLITE_OK)
 							throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantLoading.LastXIdxLoaded failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
-						rc = sqlite3_bind_int(stmt, 3, (int)z);
+						rc = sqlite3_bind_int(stmt, 3, static_cast<int>(z));
 						if (rc != SQLITE_OK)
 							throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantLoading.LastZIdxLoaded failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 
@@ -1821,7 +1821,7 @@ namespace TheWorld_MapManager
 
 				sql = "DELETE FROM QuadrantLoading WHERE Hash = ?;";
 				dbOps->prepareStmt(sql.c_str());
-				rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), (int)hash.size(), SQLITE_TRANSIENT);
+				rc = sqlite3_bind_blob(dbOps->getStmt(), 1, hash.c_str(), static_cast<int>(hash.size()), SQLITE_TRANSIENT);
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantLoading.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 				rc = dbOps->execStmt();
@@ -1835,7 +1835,7 @@ namespace TheWorld_MapManager
 				rc = sqlite3_bind_text(dbOps->getStmt(), 1, str_status.c_str(), -1, SQLITE_TRANSIENT);
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind Quadrant.Status failed!", sqlite3_errmsg(dbOps->getConn()), rc));
-				rc = sqlite3_bind_blob(dbOps->getStmt(), 2, hash.c_str(), (int)hash.size(), SQLITE_TRANSIENT);
+				rc = sqlite3_bind_blob(dbOps->getStmt(), 2, hash.c_str(), static_cast<int>(hash.size()), SQLITE_TRANSIENT);
 				if (rc != SQLITE_OK)
 					throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantLoading.Hash failed!", sqlite3_errmsg(dbOps->getConn()), rc));
 				rc = dbOps->execStmt();
@@ -1878,8 +1878,8 @@ namespace TheWorld_MapManager
 		if (rc == SQLITE_DONE)
 			return;
 
-		meshId = std::string((char*)sqlite3_column_blob(dbOps.getStmt(), 0), sqlite3_column_bytes(dbOps.getStmt(), 0));
-		std::string s = (const char *)sqlite3_column_text(dbOps.getStmt(), 1);
+		meshId = std::string(const_cast<char*>(reinterpret_cast<const char*>(sqlite3_column_blob(dbOps.getStmt(), 0))), sqlite3_column_bytes(dbOps.getStmt(), 0));
+		std::string s = reinterpret_cast<const char *>(sqlite3_column_text(dbOps.getStmt(), 1));
 		if (s == "C")
 			status = DBInterface::QuadrantStatus::Complete;
 		else if(s == "L")
@@ -1888,7 +1888,7 @@ namespace TheWorld_MapManager
 			status = DBInterface::QuadrantStatus::Empty;
 		else
 			throw(MapManagerExceptionDBException(__FUNCTION__, std::string(std::string("DB SQLite unexpected Status ") + s + "!").c_str(), sqlite3_errmsg(dbOps.getConn()), rc));
-		s = (const char*)sqlite3_column_text(dbOps.getStmt(), 2);
+		s = reinterpret_cast<const char*>(sqlite3_column_text(dbOps.getStmt(), 2));
 		if (s == "X")
 			vertexStoreType = DBInterface::QuadrantVertexStoreType::eXtended;
 		else if (s == "C")
@@ -1920,7 +1920,7 @@ namespace TheWorld_MapManager
 			"NorthSideZMinusMaxHeight "			// 18
 			"FROM TerrainQuadrant WHERE Hash = ?;";
 		dbOps.prepareStmt(sql.c_str());
-		rc = sqlite3_bind_blob(dbOps.getStmt(), 1, meshId.c_str(), (int)meshId.size(), SQLITE_STATIC);
+		rc = sqlite3_bind_blob(dbOps.getStmt(), 1, meshId.c_str(), static_cast<int>(meshId.size()), SQLITE_STATIC);
 		if (rc != SQLITE_OK)
 			throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind TerrainQuadrant.Hash failed!", sqlite3_errmsg(dbOps.getConn()), rc));
 
@@ -1937,28 +1937,28 @@ namespace TheWorld_MapManager
 			terrainEdit.size = sizeof(TheWorld_Utils::TerrainEdit);
 			terrainEdit.needUploadToServer(false);
 			//terrainEdit.normalsNeedRegen(false);
-			terrainEdit.terrainType = (enum TheWorld_Utils::TerrainEdit::TerrainType)sqlite3_column_int(dbOps.getStmt(), 0);
-			terrainEdit.minHeight = (float)sqlite3_column_double(dbOps.getStmt(), 1);
-			terrainEdit.maxHeight = (float)sqlite3_column_double(dbOps.getStmt(), 2);
-			tw_strcpy_s(terrainEdit.extraValues.lowElevationTexName_r, sizeof(terrainEdit.extraValues.lowElevationTexName_r), (const char*)sqlite3_column_text(dbOps.getStmt(), 3));
-			tw_strcpy_s(terrainEdit.extraValues.highElevationTexName_g, sizeof(terrainEdit.extraValues.highElevationTexName_g), (const char*)sqlite3_column_text(dbOps.getStmt(), 4));
-			tw_strcpy_s(terrainEdit.extraValues.dirtTexName_b, sizeof(terrainEdit.extraValues.dirtTexName_b), (const char*)sqlite3_column_text(dbOps.getStmt(), 5));
-			tw_strcpy_s(terrainEdit.extraValues.rocksTexName_a, sizeof(terrainEdit.extraValues.rocksTexName_a), (const char*)sqlite3_column_text(dbOps.getStmt(), 6));
+			terrainEdit.terrainType = static_cast<enum TheWorld_Utils::TerrainEdit::TerrainType>(sqlite3_column_int(dbOps.getStmt(), 0));
+			terrainEdit.minHeight = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 1));
+			terrainEdit.maxHeight = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 2));
+			tw_strcpy_s(terrainEdit.extraValues.lowElevationTexName_r, sizeof(terrainEdit.extraValues.lowElevationTexName_r), reinterpret_cast<const char*>(sqlite3_column_text(dbOps.getStmt(), 3)));
+			tw_strcpy_s(terrainEdit.extraValues.highElevationTexName_g, sizeof(terrainEdit.extraValues.highElevationTexName_g), reinterpret_cast<const char*>(sqlite3_column_text(dbOps.getStmt(), 4)));
+			tw_strcpy_s(terrainEdit.extraValues.dirtTexName_b, sizeof(terrainEdit.extraValues.dirtTexName_b), reinterpret_cast<const char*>(sqlite3_column_text(dbOps.getStmt(), 5)));
+			tw_strcpy_s(terrainEdit.extraValues.rocksTexName_a, sizeof(terrainEdit.extraValues.rocksTexName_a), reinterpret_cast<const char*>(sqlite3_column_text(dbOps.getStmt(), 6)));
 			//terrainEdit.splatmapNeedRegen(false);
 			//terrainEdit.colormapNeedRegen(false);
 			terrainEdit.globalmapNeedRegen(false);
 			terrainEdit.eastSideXPlus.needBlend_notused = sqlite3_column_int(dbOps.getStmt(), 7) == 1 ? true : false;
-			terrainEdit.eastSideXPlus.minHeight = (float)sqlite3_column_double(dbOps.getStmt(), 8);
-			terrainEdit.eastSideXPlus.maxHeight = (float)sqlite3_column_double(dbOps.getStmt(), 9);
+			terrainEdit.eastSideXPlus.minHeight = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 8));
+			terrainEdit.eastSideXPlus.maxHeight = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 9));
 			terrainEdit.westSideXMinus.needBlend_notused = sqlite3_column_int(dbOps.getStmt(), 10) == 1 ? true : false;
-			terrainEdit.westSideXMinus.minHeight = (float)sqlite3_column_double(dbOps.getStmt(), 11);
-			terrainEdit.westSideXMinus.maxHeight = (float)sqlite3_column_double(dbOps.getStmt(), 12);
+			terrainEdit.westSideXMinus.minHeight = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 11));
+			terrainEdit.westSideXMinus.maxHeight = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 12));
 			terrainEdit.southSideZPlus.needBlend_notused = sqlite3_column_int(dbOps.getStmt(), 13) == 1 ? true : false;
-			terrainEdit.southSideZPlus.minHeight = (float)sqlite3_column_double(dbOps.getStmt(), 14);
-			terrainEdit.southSideZPlus.maxHeight = (float)sqlite3_column_double(dbOps.getStmt(), 15);
+			terrainEdit.southSideZPlus.minHeight = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 14));
+			terrainEdit.southSideZPlus.maxHeight = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 15));
 			terrainEdit.northSideZMinus.needBlend_notused = sqlite3_column_int(dbOps.getStmt(), 16) == 1 ? true : false;
-			terrainEdit.northSideZMinus.minHeight = (float)sqlite3_column_double(dbOps.getStmt(), 17);
-			terrainEdit.northSideZMinus.maxHeight = (float)sqlite3_column_double(dbOps.getStmt(), 18);
+			terrainEdit.northSideZMinus.minHeight = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 17));
+			terrainEdit.northSideZMinus.maxHeight = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 18));
 		}
 
 		dbOps.finalizeStmt();
@@ -1970,7 +1970,7 @@ namespace TheWorld_MapManager
 			sql = "SELECT NoiseType, RotationType, NoiseSeed, Frequency, FractalType, FractalOctaves, FractalLacunarity, FractalGain, FractalWeightedStrength, FractalPingPongStrength, CellularDistanceFunction, CellularReturnType, CellularJitter, WarpNoiseDomainWarpType, WarpNoiseRotationType3D, WarpNoiseSeed, WarpNoiseDomainWarpAmp, WarpNoiseFrequency, WarpNoieseFractalType, WarpNoiseFractalOctaves, WarpNoiseFractalLacunarity, WarpNoiseFractalGain, Amplitude, ScaleFactor, DesideredMinHeight, DesideredMinHeigthMandatory FROM NoiseValuesQuadrant WHERE Hash = ?;";
 
 			dbOps.prepareStmt(sql.c_str());
-			rc = sqlite3_bind_blob(dbOps.getStmt(), 1, meshId.c_str(), (int)meshId.size(), SQLITE_TRANSIENT);
+			rc = sqlite3_bind_blob(dbOps.getStmt(), 1, meshId.c_str(), static_cast<int>(meshId.size()), SQLITE_TRANSIENT);
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind NoiseValuesQuadrant.Hash failed!", sqlite3_errmsg(dbOps.getConn()), rc));
 
@@ -1982,28 +1982,28 @@ namespace TheWorld_MapManager
 				terrainEdit.noise.noiseType = sqlite3_column_int(dbOps.getStmt(), 0);
 				terrainEdit.noise.rotationType3D = sqlite3_column_int(dbOps.getStmt(), 1);
 				terrainEdit.noise.noiseSeed = sqlite3_column_int(dbOps.getStmt(), 2);
-				terrainEdit.noise.frequency = (float)sqlite3_column_double(dbOps.getStmt(), 3);
+				terrainEdit.noise.frequency = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 3));
 				terrainEdit.noise.fractalType = sqlite3_column_int(dbOps.getStmt(), 4);
 				terrainEdit.noise.fractalOctaves = sqlite3_column_int(dbOps.getStmt(), 5);
-				terrainEdit.noise.fractalLacunarity = (float)sqlite3_column_double(dbOps.getStmt(), 6);
-				terrainEdit.noise.fractalGain = (float)sqlite3_column_double(dbOps.getStmt(), 7);
-				terrainEdit.noise.fractalWeightedStrength = (float)sqlite3_column_double(dbOps.getStmt(), 8);
-				terrainEdit.noise.fractalPingPongStrength = (float)sqlite3_column_double(dbOps.getStmt(), 9);
+				terrainEdit.noise.fractalLacunarity = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 6));
+				terrainEdit.noise.fractalGain = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 7));
+				terrainEdit.noise.fractalWeightedStrength = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 8));
+				terrainEdit.noise.fractalPingPongStrength = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 9));
 				terrainEdit.noise.cellularDistanceFunction = sqlite3_column_int(dbOps.getStmt(), 10);
 				terrainEdit.noise.cellularReturnType = sqlite3_column_int(dbOps.getStmt(), 11);
-				terrainEdit.noise.cellularJitter = (float)sqlite3_column_double(dbOps.getStmt(), 12);
+				terrainEdit.noise.cellularJitter = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 12));
 				terrainEdit.noise.warpNoiseDomainWarpType = sqlite3_column_int(dbOps.getStmt(), 13);
 				terrainEdit.noise.warpNoiseRotationType3D = sqlite3_column_int(dbOps.getStmt(), 14);
 				terrainEdit.noise.warpNoiseSeed = sqlite3_column_int(dbOps.getStmt(), 15);
-				terrainEdit.noise.warpNoiseDomainWarpAmp = (float)sqlite3_column_double(dbOps.getStmt(), 16);
-				terrainEdit.noise.warpNoiseFrequency = (float)sqlite3_column_double(dbOps.getStmt(), 17);
+				terrainEdit.noise.warpNoiseDomainWarpAmp = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 16));
+				terrainEdit.noise.warpNoiseFrequency = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 17));
 				terrainEdit.noise.warpNoieseFractalType = sqlite3_column_int(dbOps.getStmt(), 18);
 				terrainEdit.noise.warpNoiseFractalOctaves = sqlite3_column_int(dbOps.getStmt(), 19);
-				terrainEdit.noise.warpNoiseFractalLacunarity = (float)sqlite3_column_double(dbOps.getStmt(), 20);
-				terrainEdit.noise.warpNoiseFractalGain = (float)sqlite3_column_double(dbOps.getStmt(), 21);
+				terrainEdit.noise.warpNoiseFractalLacunarity = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 20));
+				terrainEdit.noise.warpNoiseFractalGain = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 21));
 				terrainEdit.noise.heightsAmplitude = sqlite3_column_int(dbOps.getStmt(), 22);
-				terrainEdit.noise.scaleFactor_JagIntensity = (float)sqlite3_column_double(dbOps.getStmt(), 23);
-				terrainEdit.noise.desideredMinHeight = (float)sqlite3_column_double(dbOps.getStmt(), 24);
+				terrainEdit.noise.scaleFactor_JagIntensity = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 23));
+				terrainEdit.noise.desideredMinHeight = static_cast<float>(sqlite3_column_double(dbOps.getStmt(), 24));
 				terrainEdit.noise.desideredMinHeightMandatory = sqlite3_column_int(dbOps.getStmt(), 25);
 			}
 
@@ -2015,14 +2015,14 @@ namespace TheWorld_MapManager
 		{
 			sql = "SELECT Data FROM QuadrantDataCompact WHERE Hash = ?;";
 			dbOps.prepareStmt(sql.c_str());
-			rc = sqlite3_bind_blob(dbOps.getStmt(), 1, meshId.c_str(), (int)meshId.size(), SQLITE_TRANSIENT);
+			rc = sqlite3_bind_blob(dbOps.getStmt(), 1, meshId.c_str(), static_cast<int>(meshId.size()), SQLITE_TRANSIENT);
 			if (rc != SQLITE_OK)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite DB bind QuadrantDataCompact.Hash failed!", sqlite3_errmsg(dbOps.getConn()), rc));
 			rc = dbOps.execStmt();
 			if (rc != SQLITE_ROW && rc != SQLITE_DONE)
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite unable to read from QuadrantDataCompact table!", sqlite3_errmsg(dbOps.getConn()), rc));
 			if (rc == SQLITE_ROW)
-				strBuffer = std::string((char*)sqlite3_column_blob(dbOps.getStmt(), 0), sqlite3_column_bytes(dbOps.getStmt(), 0));
+				strBuffer = std::string(const_cast<char*>(reinterpret_cast<const char*>(sqlite3_column_blob(dbOps.getStmt(), 0))), sqlite3_column_bytes(dbOps.getStmt(), 0));
 			else
 				throw(MapManagerExceptionDBException(__FUNCTION__, "DB SQLite data record not found in QuadrantDataCompact!", sqlite3_errmsg(dbOps.getConn()), rc));
 			dbOps.finalizeStmt();

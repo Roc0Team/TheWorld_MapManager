@@ -276,12 +276,12 @@ namespace TheWorld_MapManager
 
 		Json::Value root;
 		root["gridStepInWU"] = gridStepInWU;
-		root["numVerticesPerSize"] = int(numVerticesPerSize);
+		root["numVerticesPerSize"] = static_cast<int>(numVerticesPerSize);
 		root["level"] = level;
 		root["lowerXGridVertex"] = lowerXGridVertex;
 		root["lowerZGridVertex"] = lowerZGridVertex;
-		root["quadrantIndexX"] = int(floor(lowerXGridVertex / gridSizeInWU));
-		root["quadrantIndexZ"] = int(floor(lowerZGridVertex / gridSizeInWU));
+		root["quadrantIndexX"] = static_cast<int>(floor(lowerXGridVertex / gridSizeInWU));
+		root["quadrantIndexZ"] = static_cast<int>(floor(lowerZGridVertex / gridSizeInWU));
 		root["higherXGridVertex"] = higherXGridVertex;
 		root["higherZGridVertex"] = higherZGridVertex;
 
@@ -291,7 +291,7 @@ namespace TheWorld_MapManager
 		if (t == std::chrono::system_clock::time_point())
 			throw(MapManagerExceptionDBException(__FUNCTION__, "MeshId error"));
 
-		std::string toEncode((char*)&t, sizeof(t));
+		std::string toEncode(reinterpret_cast<char*>(&t), sizeof(t));
 		std::string encoded = base64_encode(reinterpret_cast<const unsigned char*>(toEncode.c_str()), toEncode.length());
 		std::string decoded = base64_decode(encoded);
 		if (toEncode != decoded)
@@ -305,7 +305,7 @@ namespace TheWorld_MapManager
 		{
 			TheWorld_Utils::TerrainEdit terrainEdit;
 			terrainEdit.deserialize(*cacheQuadrantData.terrainEditValues);
-			rootTerrainData["001_terrainType"] = int(terrainEdit.terrainType);
+			rootTerrainData["001_terrainType"] = static_cast<int>(terrainEdit.terrainType);
 			rootTerrainData["001_terrainTypeStr"] = TheWorld_Utils::TerrainEdit::terrainTypeString(terrainEdit.terrainType);
 			rootTerrainData["002_heightsNeedRegen"] = terrainEdit.heightsNeedRegen();
 			rootTerrainData["003_normalsNeedRegen"] = false;	//terrainEdit.normalsNeedRegen();
@@ -324,17 +324,17 @@ namespace TheWorld_MapManager
 			rootTerrainData["016_splatmap_dirtOnRocksFactor"] = terrainEdit.extraValues.dirtOnRocksFactor;
 			rootTerrainData["017_splatmap_highElevationFactor"] = terrainEdit.extraValues.highElevationFactor_not_used;
 			rootTerrainData["018_splatmap_lowElevationFactor"] = terrainEdit.extraValues.lowElevationFactor_not_used;
-			rootTerrainData["019_splatMapMode"] = int(terrainEdit.extraValues.splatMapMode);
+			rootTerrainData["019_splatMapMode"] = static_cast<int>(terrainEdit.extraValues.splatMapMode);
 			rootTerrainData["020_amplitudeBlendFactor"] = terrainEdit.extraValues.amplitudeBlendFactor;
 			rootTerrainData["021_postGenerateElevation"] = terrainEdit.extraValues.postGenerateElevation;
 			rootTerrainData["022_ignoreDesideredMinHeight"] = terrainEdit.extraValues.ignoreDesideredMinHeight;
-			rootTerrainData["023_numBlendingCycles"] = int(terrainEdit.extraValues.numBlendingCycles);
+			rootTerrainData["023_numBlendingCycles"] = static_cast<int>(terrainEdit.extraValues.numBlendingCycles);
 			rootTerrainData["024_blendingBendingFactor"] = terrainEdit.extraValues.blendingBendingFactor;
 			rootTerrainData["025_minRandomBendingExtension"] = terrainEdit.extraValues.minRandomBendingExtension;
 			rootTerrainData["026_maxRandomBendingExtension"] = terrainEdit.extraValues.maxRandomBendingExtension;
 			rootTerrainData["027_seaInfoSet"] = terrainEdit.extraValues.seaInfoSet;
 			rootTerrainData["028_containsSea"] = terrainEdit.extraValues.canContainSea;
-			rootTerrainData["029_continentId"] = (int)terrainEdit.extraValues1.continentId;
+			rootTerrainData["029_continentId"] = static_cast<int>(terrainEdit.extraValues1.continentId);
 			
 			rootTerrainData["grp_northGroundTextures"]["lowElevationTexName_r"] = terrainEdit.extraValues1.northGroundTextures.lowElevationTexName_r;
 			rootTerrainData["grp_northGroundTextures"]["highElevationTexName_g"] = terrainEdit.extraValues1.northGroundTextures.highElevationTexName_g;
@@ -451,57 +451,57 @@ namespace TheWorld_MapManager
 		terrainEdit.size = sizeof(TheWorld_Utils::TerrainEdit);
 		terrainEdit.needUploadToServer(rootTerrainData["007_needUploadToServer"].asBool());
 		//terrainEdit.normalsNeedRegen(rootTerrainData["003_normalsNeedRegen"].asBool());
-		terrainEdit.terrainType = (enum TheWorld_Utils::TerrainEdit::TerrainType)rootTerrainData["001_terrainType"].asInt();
-		terrainEdit.minHeight = float(rootTerrainData["008_minHeight"].asDouble());
-		terrainEdit.maxHeight = float(rootTerrainData["009_maxHeight"].asDouble());
+		terrainEdit.terrainType = static_cast<enum TheWorld_Utils::TerrainEdit::TerrainType>(rootTerrainData["001_terrainType"].asInt());
+		terrainEdit.minHeight = static_cast<float>(rootTerrainData["008_minHeight"].asDouble());
+		terrainEdit.maxHeight = static_cast<float>(rootTerrainData["009_maxHeight"].asDouble());
 
 		terrainEdit.eastSideXPlus.needBlend_notused = rootTerrainData["grp_eastSideXPlus"]["needBlend"].asBool();
-		terrainEdit.eastSideXPlus.minHeight = float(rootTerrainData["grp_eastSideXPlus"]["minHeight"].asDouble());
-		terrainEdit.eastSideXPlus.maxHeight = float(rootTerrainData["grp_eastSideXPlus"]["maxHeight"].asDouble());
+		terrainEdit.eastSideXPlus.minHeight = static_cast<float>(rootTerrainData["grp_eastSideXPlus"]["minHeight"].asDouble());
+		terrainEdit.eastSideXPlus.maxHeight = static_cast<float>(rootTerrainData["grp_eastSideXPlus"]["maxHeight"].asDouble());
 		terrainEdit.westSideXMinus.needBlend_notused = rootTerrainData["grp_westSideXMinus"]["needBlend"].asBool();
-		terrainEdit.westSideXMinus.minHeight = float(rootTerrainData["grp_westSideXMinus"]["minHeight"].asDouble());
-		terrainEdit.westSideXMinus.maxHeight = float(rootTerrainData["grp_westSideXMinus"]["maxHeight"].asDouble());
+		terrainEdit.westSideXMinus.minHeight = static_cast<float>(rootTerrainData["grp_westSideXMinus"]["minHeight"].asDouble());
+		terrainEdit.westSideXMinus.maxHeight = static_cast<float>(rootTerrainData["grp_westSideXMinus"]["maxHeight"].asDouble());
 		terrainEdit.southSideZPlus.needBlend_notused = rootTerrainData["grp_southSideZPlus"]["needBlend"].asBool();
-		terrainEdit.southSideZPlus.minHeight = float(rootTerrainData["grp_southSideZPlus"]["minHeight"].asDouble());
-		terrainEdit.southSideZPlus.maxHeight = float(rootTerrainData["grp_southSideZPlus"]["maxHeight"].asDouble());
+		terrainEdit.southSideZPlus.minHeight = static_cast<float>(rootTerrainData["grp_southSideZPlus"]["minHeight"].asDouble());
+		terrainEdit.southSideZPlus.maxHeight = static_cast<float>(rootTerrainData["grp_southSideZPlus"]["maxHeight"].asDouble());
 		terrainEdit.northSideZMinus.needBlend_notused = rootTerrainData["grp_northSideZMinus"]["needBlend"].asBool();
-		terrainEdit.northSideZMinus.minHeight = float(rootTerrainData["grp_northSideZMinus"]["minHeight"].asDouble());
-		terrainEdit.northSideZMinus.maxHeight = float(rootTerrainData["grp_northSideZMinus"]["maxHeight"].asDouble());
+		terrainEdit.northSideZMinus.minHeight = static_cast<float>(rootTerrainData["grp_northSideZMinus"]["minHeight"].asDouble());
+		terrainEdit.northSideZMinus.maxHeight = static_cast<float>(rootTerrainData["grp_northSideZMinus"]["maxHeight"].asDouble());
 
-		terrainEdit.deprecated_eastNeighbourXPlus.minHeight(float(rootTerrainData["grp_eastNeighbourXPlus"]["minHeight"].asDouble()));
-		terrainEdit.deprecated_eastNeighbourXPlus.maxHeight(float(rootTerrainData["grp_eastNeighbourXPlus"]["maxHeight"].asDouble()));
-		terrainEdit.deprecated_westNeighbourXMinus.minHeight(float(rootTerrainData["grp_westNeighbourXMinus"]["minHeight"].asDouble()));
-		terrainEdit.deprecated_westNeighbourXMinus.maxHeight(float(rootTerrainData["grp_westNeighbourXMinus"]["maxHeight"].asDouble()));
-		terrainEdit.deprecated_southNeighbourZPlus.minHeight(float(rootTerrainData["grp_southNeighbourZPlus"]["minHeight"].asDouble()));
-		terrainEdit.deprecated_southNeighbourZPlus.maxHeight(float(rootTerrainData["grp_southNeighbourZPlus"]["maxHeight"].asDouble()));
-		terrainEdit.deprecated_northNeighbourZMinus.minHeight(float(rootTerrainData["grp_northNeighbourZMinus"]["minHeight"].asDouble()));
-		terrainEdit.deprecated_northNeighbourZMinus.maxHeight(float(rootTerrainData["grp_northNeighbourZMinus"]["maxHeight"].asDouble()));
+		terrainEdit.deprecated_eastNeighbourXPlus.minHeight(static_cast<float>(rootTerrainData["grp_eastNeighbourXPlus"]["minHeight"].asDouble()));
+		terrainEdit.deprecated_eastNeighbourXPlus.maxHeight(static_cast<float>(rootTerrainData["grp_eastNeighbourXPlus"]["maxHeight"].asDouble()));
+		terrainEdit.deprecated_westNeighbourXMinus.minHeight(static_cast<float>(rootTerrainData["grp_westNeighbourXMinus"]["minHeight"].asDouble()));
+		terrainEdit.deprecated_westNeighbourXMinus.maxHeight(static_cast<float>(rootTerrainData["grp_westNeighbourXMinus"]["maxHeight"].asDouble()));
+		terrainEdit.deprecated_southNeighbourZPlus.minHeight(static_cast<float>(rootTerrainData["grp_southNeighbourZPlus"]["minHeight"].asDouble()));
+		terrainEdit.deprecated_southNeighbourZPlus.maxHeight(static_cast<float>(rootTerrainData["grp_southNeighbourZPlus"]["maxHeight"].asDouble()));
+		terrainEdit.deprecated_northNeighbourZMinus.minHeight(static_cast<float>(rootTerrainData["grp_northNeighbourZMinus"]["minHeight"].asDouble()));
+		terrainEdit.deprecated_northNeighbourZMinus.maxHeight(static_cast<float>(rootTerrainData["grp_northNeighbourZMinus"]["maxHeight"].asDouble()));
 
 		terrainEdit.noise.noiseType = rootTerrainData["grp_noise"]["001_noiseType"].asInt();
 		terrainEdit.noise.rotationType3D = rootTerrainData["grp_noise"]["002_rotationType3D"].asInt();
 		terrainEdit.noise.noiseSeed = rootTerrainData["grp_noise"]["003_noiseSeed"].asInt();
-		terrainEdit.noise.frequency = float(rootTerrainData["grp_noise"]["004_frequency"].asDouble());
+		terrainEdit.noise.frequency = static_cast<float>(rootTerrainData["grp_noise"]["004_frequency"].asDouble());
 		terrainEdit.noise.fractalType = rootTerrainData["grp_noise"]["005_fractalType"].asInt();
 		terrainEdit.noise.fractalOctaves = rootTerrainData["grp_noise"]["006_fractalOctaves"].asInt();
-		terrainEdit.noise.fractalLacunarity = float(rootTerrainData["grp_noise"]["007_fractalLacunarity"].asDouble());
-		terrainEdit.noise.fractalGain = float(rootTerrainData["grp_noise"]["008_fractalGain"].asDouble());
-		terrainEdit.noise.fractalWeightedStrength = float(rootTerrainData["grp_noise"]["009_fractalWeightedStrength"].asDouble());
-		terrainEdit.noise.fractalPingPongStrength = float(rootTerrainData["grp_noise"]["010_fractalPingPongStrength"].asDouble());
+		terrainEdit.noise.fractalLacunarity = static_cast<float>(rootTerrainData["grp_noise"]["007_fractalLacunarity"].asDouble());
+		terrainEdit.noise.fractalGain = static_cast<float>(rootTerrainData["grp_noise"]["008_fractalGain"].asDouble());
+		terrainEdit.noise.fractalWeightedStrength = static_cast<float>(rootTerrainData["grp_noise"]["009_fractalWeightedStrength"].asDouble());
+		terrainEdit.noise.fractalPingPongStrength = static_cast<float>(rootTerrainData["grp_noise"]["010_fractalPingPongStrength"].asDouble());
 		terrainEdit.noise.cellularDistanceFunction = rootTerrainData["grp_noise"]["011_cellularDistanceFunction"].asInt();
 		terrainEdit.noise.cellularReturnType = rootTerrainData["grp_noise"]["012_cellularReturnType"].asInt();
-		terrainEdit.noise.cellularJitter = float(rootTerrainData["grp_noise"]["013_cellularJitter"].asDouble());
+		terrainEdit.noise.cellularJitter = static_cast<float>(rootTerrainData["grp_noise"]["013_cellularJitter"].asDouble());
 		terrainEdit.noise.warpNoiseDomainWarpType = rootTerrainData["grp_noise"]["014_warpNoiseDomainWarpType"].asInt();
 		terrainEdit.noise.warpNoiseRotationType3D = rootTerrainData["grp_noise"]["015_warpNoiseRotationType3D"].asInt();
 		terrainEdit.noise.warpNoiseSeed = rootTerrainData["grp_noise"]["016_warpNoiseSeed"].asInt();
-		terrainEdit.noise.warpNoiseDomainWarpAmp = float(rootTerrainData["grp_noise"]["017_warpNoiseDomainWarpAmp"].asDouble());
-		terrainEdit.noise.warpNoiseFrequency = float(rootTerrainData["grp_noise"]["018_warpNoiseFrequency"].asDouble());
+		terrainEdit.noise.warpNoiseDomainWarpAmp = static_cast<float>(rootTerrainData["grp_noise"]["017_warpNoiseDomainWarpAmp"].asDouble());
+		terrainEdit.noise.warpNoiseFrequency = static_cast<float>(rootTerrainData["grp_noise"]["018_warpNoiseFrequency"].asDouble());
 		terrainEdit.noise.warpNoieseFractalType = rootTerrainData["grp_noise"]["019_warpNoieseFractalType"].asInt();
 		terrainEdit.noise.warpNoiseFractalOctaves = rootTerrainData["grp_noise"]["020_warpNoiseFractalOctaves"].asInt();
-		terrainEdit.noise.warpNoiseFractalLacunarity = float(rootTerrainData["grp_noise"]["021_warpNoiseFractalLacunarity"].asDouble());
-		terrainEdit.noise.warpNoiseFractalGain = float(rootTerrainData["grp_noise"]["022_warpNoiseFractalGain"].asDouble());
+		terrainEdit.noise.warpNoiseFractalLacunarity = static_cast<float>(rootTerrainData["grp_noise"]["021_warpNoiseFractalLacunarity"].asDouble());
+		terrainEdit.noise.warpNoiseFractalGain = static_cast<float>(rootTerrainData["grp_noise"]["022_warpNoiseFractalGain"].asDouble());
 		terrainEdit.noise.heightsAmplitude = rootTerrainData["grp_noise"]["023_heightsAmplitude"].asInt();
-		terrainEdit.noise.scaleFactor_JagIntensity = float(rootTerrainData["grp_noise"]["024_scaleFactor_JagIntensity"].asDouble());
-		terrainEdit.noise.desideredMinHeight = float(rootTerrainData["grp_noise"]["025_desideredMinHeight"].asDouble());
+		terrainEdit.noise.scaleFactor_JagIntensity = static_cast<float>(rootTerrainData["grp_noise"]["024_scaleFactor_JagIntensity"].asDouble());
+		terrainEdit.noise.desideredMinHeight = static_cast<float>(rootTerrainData["grp_noise"]["025_desideredMinHeight"].asDouble());
 		terrainEdit.noise.desideredMinHeightMandatory = rootTerrainData["grp_noise"]["026_desideredMinHeigthMandatory"].asBool();
 
 		tw_strcpy_s(terrainEdit.extraValues.lowElevationTexName_r, sizeof(terrainEdit.extraValues.lowElevationTexName_r), rootTerrainData["010_lowElevationTexName_r"].asString().c_str());
@@ -511,19 +511,19 @@ namespace TheWorld_MapManager
 		//terrainEdit.splatmapNeedRegen(rootTerrainData["004_splatmapNeedRegen"].asBool());
 		//terrainEdit.colormapNeedRegen(rootTerrainData["005_colormapNeedRegen"].asBool());
 		terrainEdit.globalmapNeedRegen(rootTerrainData["006_globalmapNeedRegen"].asBool());
-		terrainEdit.extraValues.slopeVerticalFactor = float(rootTerrainData["014_splatmap_slopeVerticalFactor"].asDouble());
-		terrainEdit.extraValues.slopeFlatFactor = float(rootTerrainData["015_splatmap_slopeFlatFactor"].asDouble());
-		terrainEdit.extraValues.dirtOnRocksFactor = float(rootTerrainData["016_splatmap_dirtOnRocksFactor"].asDouble());
-		terrainEdit.extraValues.highElevationFactor_not_used = float(rootTerrainData["017_splatmap_highElevationFactor"].asDouble());
-		terrainEdit.extraValues.lowElevationFactor_not_used = float(rootTerrainData["018_splatmap_lowElevationFactor"].asDouble());
-		terrainEdit.extraValues.splatMapMode = size_t(rootTerrainData["019_splatMapMode"].asInt());
-		terrainEdit.extraValues.amplitudeBlendFactor = float(rootTerrainData["020_amplitudeBlendFactor"].asDouble());
-		terrainEdit.extraValues.postGenerateElevation = float(rootTerrainData["021_postGenerateElevation"].asDouble());
+		terrainEdit.extraValues.slopeVerticalFactor = static_cast<float>(rootTerrainData["014_splatmap_slopeVerticalFactor"].asDouble());
+		terrainEdit.extraValues.slopeFlatFactor = static_cast<float>(rootTerrainData["015_splatmap_slopeFlatFactor"].asDouble());
+		terrainEdit.extraValues.dirtOnRocksFactor = static_cast<float>(rootTerrainData["016_splatmap_dirtOnRocksFactor"].asDouble());
+		terrainEdit.extraValues.highElevationFactor_not_used = static_cast<float>(rootTerrainData["017_splatmap_highElevationFactor"].asDouble());
+		terrainEdit.extraValues.lowElevationFactor_not_used = static_cast<float>(rootTerrainData["018_splatmap_lowElevationFactor"].asDouble());
+		terrainEdit.extraValues.splatMapMode = static_cast<size_t>(rootTerrainData["019_splatMapMode"].asInt());
+		terrainEdit.extraValues.amplitudeBlendFactor = static_cast<float>(rootTerrainData["020_amplitudeBlendFactor"].asDouble());
+		terrainEdit.extraValues.postGenerateElevation = static_cast<float>(rootTerrainData["021_postGenerateElevation"].asDouble());
 		terrainEdit.extraValues.ignoreDesideredMinHeight = rootTerrainData["022_ignoreDesideredMinHeight"].asBool();
-		terrainEdit.extraValues.numBlendingCycles = size_t(rootTerrainData["023_numBlendingCycles"].asInt());
-		terrainEdit.extraValues.blendingBendingFactor = float(rootTerrainData["024_blendingBendingFactor"].asDouble());
-		terrainEdit.extraValues.minRandomBendingExtension = float(rootTerrainData["025_minRandomBendingExtension"].asDouble());
-		terrainEdit.extraValues.maxRandomBendingExtension = float(rootTerrainData["026_maxRandomBendingExtension"].asDouble());
+		terrainEdit.extraValues.numBlendingCycles = static_cast<size_t>(rootTerrainData["023_numBlendingCycles"].asInt());
+		terrainEdit.extraValues.blendingBendingFactor = static_cast<float>(rootTerrainData["024_blendingBendingFactor"].asDouble());
+		terrainEdit.extraValues.minRandomBendingExtension = static_cast<float>(rootTerrainData["025_minRandomBendingExtension"].asDouble());
+		terrainEdit.extraValues.maxRandomBendingExtension = static_cast<float>(rootTerrainData["026_maxRandomBendingExtension"].asDouble());
 		terrainEdit.heightsNeedRegen(rootTerrainData["002_heightsNeedRegen"].asBool());
 		terrainEdit.extraValues.seaInfoSet = rootTerrainData["027_seaInfoSet"].asInt();
 		terrainEdit.extraValues.canContainSea = rootTerrainData["028_containsSea"].asInt();
@@ -553,7 +553,7 @@ namespace TheWorld_MapManager
 		// strBuffer
 		TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData cacheQuadrantData;
 		cacheQuadrantData.meshId = meshId;
-		TheWorld_Utils::MemoryBuffer terrainEditValuesBuffer((BYTE*)&terrainEdit, terrainEdit.size);
+		TheWorld_Utils::MemoryBuffer terrainEditValuesBuffer(reinterpret_cast<BYTE*>(&terrainEdit), terrainEdit.size);
 		cacheQuadrantData.terrainEditValues = &terrainEditValuesBuffer;
 		//cacheQuadrantData.terrainEdit = &terrainEdit;
 		cacheQuadrantData.minHeight = terrainEdit.minHeight;
@@ -690,8 +690,8 @@ namespace TheWorld_MapManager
 
 							if (importFile)
 							{
-								float lowerXGridVertex = float(quadrant["lowerXGridVertex"].asDouble());
-								float lowerZGridVertex = float(quadrant["lowerZGridVertex"].asDouble());
+								auto lowerXGridVertex = static_cast<float>(quadrant["lowerXGridVertex"].asDouble());
+								auto lowerZGridVertex = static_cast<float>(quadrant["lowerZGridVertex"].asDouble());
 
 								std::filesystem::path _quadrantFilePath = getQuadrantFilePath(gridStepInWU, numVerticesPerSize, level, lowerXGridVertex, lowerZGridVertex);
 								//std::string quadrantFilePath = quadrantWorkDirPath + "\\" + _quadrantFilePath.filename().string();
@@ -745,13 +745,13 @@ namespace TheWorld_MapManager
 	void DBJson::terrainDataToQuadrant(Json::Value& quadrant, const TheWorld_Utils::QuadrantPos& pos, const TheWorld_Utils::TerrainEdit& terrainEdit)
 	{
 		quadrant["gridStepInWU"] = pos.getGridStepInWU();
-		quadrant["numVerticesPerSize"] = int(pos.getNumVerticesPerSize());
+		quadrant["numVerticesPerSize"] = (pos.getNumVerticesPerSize());
 		quadrant["level"] = pos.getLevel();
 		quadrant["lowerXGridVertex"] = pos.getLowerXGridVertex();
 		quadrant["lowerZGridVertex"] = pos.getLowerZGridVertex();
 		quadrant["quadrantIndexX"] = pos.getIndexPosX();
 		quadrant["quadrantIndexZ"] = pos.getIndexPosZ();
-		quadrant["terrain_data"]["001_terrainType"] = int(terrainEdit.terrainType);
+		quadrant["terrain_data"]["001_terrainType"] = static_cast<int>(terrainEdit.terrainType);
 		quadrant["terrain_data"]["002_heightsNeedRegen"] = terrainEdit.heightsNeedRegen();
 		//quadrant["terrain_data"]["003_normalsNeedRegen"] = terrainEdit.normalsNeedRegen();
 		//quadrant["terrain_data"]["004_splatmapNeedRegen"] = terrainEdit.splatmapNeedRegen();
@@ -769,11 +769,11 @@ namespace TheWorld_MapManager
 		quadrant["terrain_data"]["016_splatmap_dirtOnRocksFactor"] = terrainEdit.extraValues.dirtOnRocksFactor;
 		quadrant["terrain_data"]["017_splatmap_highElevationFactor"] = terrainEdit.extraValues.highElevationFactor_not_used;
 		quadrant["terrain_data"]["018_splatmap_lowElevationFactor"] = terrainEdit.extraValues.lowElevationFactor_not_used;
-		quadrant["terrain_data"]["019_splatMapMode"] = int(terrainEdit.extraValues.splatMapMode);
+		quadrant["terrain_data"]["019_splatMapMode"] = static_cast<int>(terrainEdit.extraValues.splatMapMode);
 		quadrant["terrain_data"]["020_amplitudeBlendFactor"] = terrainEdit.extraValues.amplitudeBlendFactor;
 		quadrant["terrain_data"]["021_postGenerateElevation"] = terrainEdit.extraValues.postGenerateElevation;
 		quadrant["terrain_data"]["022_ignoreDesideredMinHeight"] = terrainEdit.extraValues.ignoreDesideredMinHeight;
-		quadrant["terrain_data"]["023_numBlendingCycles"] = int(terrainEdit.extraValues.numBlendingCycles);
+		quadrant["terrain_data"]["023_numBlendingCycles"] = static_cast<int>(terrainEdit.extraValues.numBlendingCycles);
 		quadrant["terrain_data"]["024_blendingBendingFactor"] = terrainEdit.extraValues.blendingBendingFactor;
 		quadrant["terrain_data"]["025_minRandomBendingExtension"] = terrainEdit.extraValues.minRandomBendingExtension;
 		quadrant["terrain_data"]["026_maxRandomBendingExtension"] = terrainEdit.extraValues.maxRandomBendingExtension;
@@ -854,14 +854,14 @@ namespace TheWorld_MapManager
 			}
 			else
 			{
-				lowerXGridVertex = float(quadrant["quadrantIndexX"].asInt() * gridSizeInWU);
+				lowerXGridVertex = (quadrant["quadrantIndexX"].asInt() * gridSizeInWU);
 				quadrant["lowerXGridVertex"] = lowerXGridVertex;
 			}
 		}
 		else
 		{
-			lowerXGridVertex = float(quadrant["lowerXGridVertex"].asDouble());
-			quadrant["quadrantIndexX"] = int(floor(lowerXGridVertex / gridSizeInWU));
+			lowerXGridVertex = static_cast<float>(quadrant["lowerXGridVertex"].asDouble());
+			quadrant["quadrantIndexX"] = static_cast<int>(floor(lowerXGridVertex / gridSizeInWU));
 		}
 
 		if (quadrant["lowerZGridVertex"].isNull())
@@ -873,18 +873,18 @@ namespace TheWorld_MapManager
 			}
 			else
 			{
-				lowerZGridVertex = float(quadrant["quadrantIndexZ"].asInt() * gridSizeInWU);
+				lowerZGridVertex = (quadrant["quadrantIndexZ"].asInt() * gridSizeInWU);
 				quadrant["lowerZGridVertex"] = lowerZGridVertex;
 			}
 		}
 		else
 		{
-			lowerZGridVertex = float(quadrant["lowerZGridVertex"].asDouble());
-			quadrant["quadrantIndexZ"] = int(floor(lowerZGridVertex / gridSizeInWU));
+			lowerZGridVertex = static_cast<float>(quadrant["lowerZGridVertex"].asDouble());
+			quadrant["quadrantIndexZ"] = static_cast<int>(floor(lowerZGridVertex / gridSizeInWU));
 		}
 
 		quadrant["gridStepInWU"] = gridStepInWU;
-		quadrant["numVerticesPerSize"] = int(numVerticesPerSize);
+		quadrant["numVerticesPerSize"] = static_cast<int>(numVerticesPerSize);
 		quadrant["level"] = level;
 		quadrant["higherXGridVertex"] = lowerXGridVertex + (numVerticesPerSize - 1) * gridStepInWU;
 		quadrant["higherZGridVertex"] = lowerZGridVertex + (numVerticesPerSize - 1) * gridStepInWU;
@@ -895,7 +895,7 @@ namespace TheWorld_MapManager
 		if (t == std::chrono::system_clock::time_point())
 			throw(MapManagerExceptionDBException(__FUNCTION__, "MeshId error"));
 
-		std::string toEncode((char*)&t, sizeof(t));
+		std::string toEncode(reinterpret_cast<char*>(&t), sizeof(t));
 		std::string encoded = base64_encode(reinterpret_cast<const unsigned char*>(toEncode.c_str()), toEncode.length());
 		std::string decoded = base64_decode(encoded);
 		if (toEncode != decoded)
@@ -907,7 +907,7 @@ namespace TheWorld_MapManager
 		TheWorld_Utils::TerrainEdit::TerrainType type = TheWorld_Utils::TerrainEdit::TerrainType::empty;
 		Json::Value v = quadrant["terrain_data"]["001_terrainType"];
 		if (v.isNull())
-			quadrant["terrain_data"]["001_terrainType"] = int(type);
+			quadrant["terrain_data"]["001_terrainType"] = static_cast<int>(type);
 		else
 		{
 			if (v.isString())
@@ -919,11 +919,11 @@ namespace TheWorld_MapManager
 					PLOG_ERROR << __FUNCTION__ << " unknown terrain type <" << s << ">";
 					return false;
 				}
-				quadrant["terrain_data"]["001_terrainType"] = int(type);
+				quadrant["terrain_data"]["001_terrainType"] = static_cast<int>(type);
 			}
 			else if (v.isInt())
 			{
-				type = (TheWorld_Utils::TerrainEdit::TerrainType)v.asInt();
+				type = static_cast<TheWorld_Utils::TerrainEdit::TerrainType>(v.asInt());
 			}
 			else
 			{
@@ -1004,7 +1004,7 @@ namespace TheWorld_MapManager
 			quadrant["terrain_data"]["018_splatmap_lowElevationFactor"] = terrainEdit.extraValues.lowElevationFactor_not_used;
 		v = quadrant["terrain_data"]["019_splatMapMode"];
 		if (v.isNull())
-			quadrant["terrain_data"]["019_splatMapMode"] = int(terrainEdit.extraValues.splatMapMode);
+			quadrant["terrain_data"]["019_splatMapMode"] = static_cast<int>(terrainEdit.extraValues.splatMapMode);
 
 		v = quadrant["terrain_data"]["020_amplitudeBlendFactor"];
 		if (v.isNull())
@@ -1020,7 +1020,7 @@ namespace TheWorld_MapManager
 
 		v = quadrant["terrain_data"]["023_numBlendingCycles"];
 		if (v.isNull())
-			quadrant["terrain_data"]["023_numBlendingCycles"] = int(terrainEdit.extraValues.numBlendingCycles);
+			quadrant["terrain_data"]["023_numBlendingCycles"] = static_cast<int>(terrainEdit.extraValues.numBlendingCycles);
 
 		v = quadrant["terrain_data"]["024_blendingBendingFactor"];
 		if (v.isNull())
@@ -1365,7 +1365,7 @@ namespace TheWorld_MapManager
 
 							if (lowerXGridVertex != FLT_MAX && lowerZGridVertex != FLT_MAX)
 							{
-								TheWorld_Utils::QuadrantPos pos(lowerXGridVertex, lowerZGridVertex, level, int(numVerticesPerSize), gridStepInWU);
+								TheWorld_Utils::QuadrantPos pos(lowerXGridVertex, lowerZGridVertex, level, static_cast<int>(numVerticesPerSize), gridStepInWU);
 								diskCacheMap[pos] = TheWorld_Utils::MeshCacheBuffer(_cacheDir, mapName, gridStepInWU, numVerticesPerSize, level, lowerXGridVertex, lowerZGridVertex);
 							}
 						}
