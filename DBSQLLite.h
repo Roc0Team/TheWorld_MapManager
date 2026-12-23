@@ -245,7 +245,7 @@ namespace TheWorld_MapManager
 			return "DBSQLLiteOps";
 		}
 
-		bool isInitialized(void) const
+		[[nodiscard]] bool isInitialized(void) const
 		{ 
 			return m_initialized; 
 		}
@@ -511,7 +511,7 @@ namespace TheWorld_MapManager
 			return m_conn->getExclusiveDBAccessMutex();
 		}
 
-		bool isTransactionOpened() const
+		[[nodiscard]] bool isTransactionOpened() const
 		{
 			return m_transactionOpened; 
 		}

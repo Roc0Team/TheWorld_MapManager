@@ -42,7 +42,7 @@ namespace TheWorld_MapManager
 		};
 		THEWORLD_API ~MapManagerException() {};
 
-		const char* what() const throw ()
+		[[nodiscard]] const char* what() const throw ()
 		{
 			return m_message.c_str();
 		}
