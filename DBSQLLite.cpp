@@ -42,7 +42,7 @@ namespace TheWorld_MapManager
 			m_dbOpsInternalTransaction.endTransaction(false);
 	}
 
-	std::recursive_mutex& DBSQLLite::getExclusiveDBAccessMutex(void)
+	std::recursive_mutex& DBSQLLite::getExclusiveDBAccessMutex()
 	{
 		//DBSQLLiteOps dbOps(dbFilePath());
 		//dbOps.init();
@@ -68,7 +68,7 @@ namespace TheWorld_MapManager
 		return paramValue;
 	}
 
-	void DBSQLLite::beginTransaction(void)
+	void DBSQLLite::beginTransaction()
 	{
 		if (!m_dbOpsInternalTransaction.isInitialized())
 			m_dbOpsInternalTransaction.init(dbFilePath());
@@ -537,7 +537,7 @@ namespace TheWorld_MapManager
 		}
 	}
 
-	void DBSQLLite::clearVerticesMarkedForUpdate(void)
+	void DBSQLLite::clearVerticesMarkedForUpdate()
 	{
 		// WARNING: in case of error / rollback iterated vertices are lost anycase
 		std::vector<int64_t> iteratedModifiedVerticesMap = m_iteratedModifiedVerticesMap;
@@ -2030,7 +2030,7 @@ namespace TheWorld_MapManager
 		}
 	}
 
-	void DBSQLLite::finalizeDB(void)
+	void DBSQLLite::finalizeDB()
 	{
 		DBSQLLiteOps dbOps(dbFilePath());
 		dbOps.init();

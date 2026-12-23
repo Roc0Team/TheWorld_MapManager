@@ -68,7 +68,7 @@ namespace TheWorld_MapManager
 		{
 			return "DBInterface"; 
 		}
-		std::string dataPath(void) 
+		std::string dataPath()
 		{
 			return m_dataPath; 
 		}
@@ -76,7 +76,7 @@ namespace TheWorld_MapManager
 		{
 			m_consoleDebugMode = b; 
 		};
-		bool consoleDebugMode(void) const
+		bool consoleDebugMode() const
 		{
 			return m_consoleDebugMode; 
 		}
@@ -216,91 +216,91 @@ namespace TheWorld_MapManager
 				m_globalMapB = globalMapB;
 			}
 
-			float posX(void) const
+			float posX() const
 			{
 				return m_posX; 
 			}
-			float altitude(void) const
+			float altitude() const
 			{
 				return m_altitude; 
 			}
-			float posZ(void) const
+			float posZ() const
 			{
 				return m_posZ; 
 			}
-			float radius(void) const
+			float radius() const
 			{
 				return m_radius; 
 			}
-			float azimuth(void) const
+			float azimuth() const
 			{
 				return m_azimuth; 
 			}
-			int level(void) const
+			int level() const
 			{
 				return m_level; 
 			}
-			float initialAltitude(void) const
+			float initialAltitude() const
 			{
 				return m_initialAltitude; 
 			}
-			int64_t rowid(void) const
+			int64_t rowid() const
 			{
 				return m_rowid; 
 			}
-			float normX(void) const
+			float normX() const
 			{
 				return m_normX;
 			}
-			float normY(void) const
+			float normY() const
 			{
 				return m_normY;
 			}
-			float normZ(void) const
+			float normZ() const
 			{
 				return m_normZ;
 			}
-			int colorR(void) const
+			int colorR() const
 			{
 				return m_colorR;
 			}
-			int colorG(void) const
+			int colorG() const
 			{
 				return m_colorG;
 			}
-			int colorB(void) const
+			int colorB() const
 			{
 				return m_colorB;
 			}
-			int colorA(void) const
+			int colorA() const
 			{
 				return m_colorA;
 			}
-			int lowElevationTexAmount(void) const
+			int lowElevationTexAmount() const
 			{
 				return m_lowElevationTexAmount;
 			}
-			int highElevationTexAmount(void) const
+			int highElevationTexAmount() const
 			{
 				return m_highElevationTexAmount;
 			}
-			int dirtTexAmount(void) const
+			int dirtTexAmount() const
 			{
 				return m_dirtTexAmount;
 			}
-			int rocksTexAmount(void) const
+			int rocksTexAmount() const
 			{
 				return m_rocksTexAmount;
 			}
-			int globalMapR(void) const
+			int globalMapR() const
 			{
 				return m_globalMapR;
 			}
-			int globalMapG(void) const
+			int globalMapG() const
 			{
 				return m_globalMapG;
 			}
-			int globalMapB(void) const
+			int globalMapB() const
 			{
 				return m_globalMapB;
 			}
@@ -330,18 +330,18 @@ namespace TheWorld_MapManager
 			int m_globalMapB;				// 0/255
 		};
 
-		static std::recursive_mutex& getExclusiveDBAccessMutex(void);
-		static void acquireExclusiveAccessToDB(void);
-		static void releaseExclusiveAccessToDB(void);
+		static std::recursive_mutex& getExclusiveDBAccessMutex();
+		static void acquireExclusiveAccessToDB();
+		static void releaseExclusiveAccessToDB();
 
 		// Pure	virtual functions
 		virtual std::string readParam(std::string paranName) = 0;
-		virtual void beginTransaction(void) = 0;
+		virtual void beginTransaction() = 0;
 		virtual void endTransaction(bool commit = true) = 0;
 		virtual int64_t addWDAndVertices(WorldDefiner* pWD, std::vector<GridVertex>& vectGridVertices) = 0;
 		virtual bool eraseWD(int64_t wdRowid) = 0;
 		virtual void updateAltitudeOfVertex(int64_t vertexRowid, float altitude) = 0;
-		virtual void clearVerticesMarkedForUpdate(void) = 0;
+		virtual void clearVerticesMarkedForUpdate() = 0;
 		virtual void getVertex(int64_t vertexRowid, GridVertex& gridVertex, int level) = 0;
 		virtual void getVertex(GridVertex& gridVertex) = 0;
 		virtual void getVertices(float minX, float maxX, float minZ, float maxZ, std::vector<GridVertex>& vectGridVertices, int level) = 0;
@@ -354,7 +354,7 @@ namespace TheWorld_MapManager
 		virtual std::string getQuadrantHash(float gridStep, size_t vertexPerSize, size_t level, float posX, float posZ, enum DBInterface::QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType) = 0;
 		virtual bool writeQuadrantToDB(TheWorld_Utils::MeshCacheBuffer& cache, TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData& cacheQuadrantData, std::string strBuffer, enum QuadrantVertexStoreType vertexStoreType, bool& stop) = 0;
 		virtual void readQuadrantFromDB(TheWorld_Utils::MeshCacheBuffer& cache, std::string& meshId, std::string& strBuffer, enum DBInterface::QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType, TheWorld_Utils::TerrainEdit& terrainEdit) = 0;
-		virtual void finalizeDB(void) = 0;
+		virtual void finalizeDB() = 0;
 		virtual void deleteUnusedFiles(float gridStepInWU, size_t numVerticesPerSize, int level) = 0;
 		virtual void importExternalQuadrants(float gridStepInWU, size_t numVerticesPerSize, int level) = 0;
 		virtual void writeExternalQuadrants(float gridStepInWU, size_t numVerticesPerSize, int level, std::map<TheWorld_Utils::QuadrantPos, TheWorld_Utils::TerrainEdit>& externalQuadrants) = 0;

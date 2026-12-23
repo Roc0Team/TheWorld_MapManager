@@ -80,7 +80,7 @@ namespace TheWorld_MapManager
 		return root[paranName].asString();
 	}
 
-	void DBJson::beginTransaction(void)
+	void DBJson::beginTransaction()
 	{
 		throw(MapManagerExceptionDBExceptionNotImpl(__FUNCTION__));
 	}
@@ -107,7 +107,7 @@ namespace TheWorld_MapManager
 		throw(MapManagerExceptionDBExceptionNotImpl(__FUNCTION__));
 	}
 
-	void DBJson::clearVerticesMarkedForUpdate(void)
+	void DBJson::clearVerticesMarkedForUpdate()
 	{
 		throw(MapManagerExceptionDBExceptionNotImpl(__FUNCTION__));
 	}
@@ -575,7 +575,7 @@ namespace TheWorld_MapManager
 		return;
 	}
 
-	void DBJson::finalizeDB(void)
+	void DBJson::finalizeDB()
 	{
 	}
 

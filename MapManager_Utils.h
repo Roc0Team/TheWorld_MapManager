@@ -19,7 +19,7 @@ namespace TheWorld_MapManager
 	{
 	public:
 		limiter(size_t maxConcurrentExecutions);
-		~limiter(void);
+		~limiter();
 	private:
 		static size_t s_concurrentExecutions;
 		static std::recursive_mutex s_mtx;
@@ -29,10 +29,10 @@ namespace TheWorld_MapManager
 	class MapManagerUtils
 	{
 	public:
-		MapManagerUtils(void) {}
+		MapManagerUtils() {}
 		static void staticInit(const char* logPath, plog::Severity sev, plog::IAppender* appender = nullptr);
-		static void staticDeinit(void);
-		~MapManagerUtils(void);
+		static void staticDeinit();
+		~MapManagerUtils();
 	};
 
 	template <class TimeT = std::chrono::milliseconds, class ClockT = std::chrono::steady_clock> class Timer
@@ -138,7 +138,7 @@ namespace TheWorld_MapManager
 			std::cout << i << "\n";
 		}
 
-		void printNewLine(void) const
+		void printNewLine() const
 		{
 			if (!m_debugMode)
 				return;
@@ -146,7 +146,7 @@ namespace TheWorld_MapManager
 			std::cout << "\n";
 		}
 
-		COORD getStartPosition(void) const
+		COORD getStartPosition() const
 		{
 			return m_startCursorPosition;
 		}
@@ -179,7 +179,7 @@ namespace TheWorld_MapManager
 			std::cout << i << "\n";
 		}
 
-		void printNewLine(void) const
+		void printNewLine() const
 		{
 			if (!m_debugMode)
 				return;
@@ -191,7 +191,7 @@ namespace TheWorld_MapManager
 		bool m_debugMode;
 	};
 
-	std::string getModuleLoadPath(void);
+	std::string getModuleLoadPath();
 
 	//void FloatToByteStream(float f, BYTE* stream, size_t& size)
 	//{

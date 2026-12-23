@@ -17,12 +17,12 @@ namespace TheWorld_MapManager
 		~DBJson();
 
 		virtual std::string readParam(std::string paranName);
-		virtual void beginTransaction(void);
+		virtual void beginTransaction();
 		virtual void endTransaction(bool commit = true);
 		virtual int64_t addWDAndVertices(WorldDefiner* pWD, std::vector<GridVertex>& vectGridVertices);
 		virtual bool eraseWD(int64_t wdRowid);
 		virtual void updateAltitudeOfVertex(int64_t vertexRowid, float altitude);
-		virtual void clearVerticesMarkedForUpdate(void);
+		virtual void clearVerticesMarkedForUpdate();
 		virtual void getVertex(int64_t vertexRowid, GridVertex& gridVertex, int level);
 		virtual void getVertex(GridVertex& gridVertex);
 		virtual void getVertices(float minX, float maxX, float minZ, float maxZ, std::vector<GridVertex>& vectGridVertices, int level);
@@ -35,7 +35,7 @@ namespace TheWorld_MapManager
 		virtual std::string getQuadrantHash(float gridStepInWU, size_t numVerticesPerSize, size_t level, float lowerXGridVertex, float lowerZGridVertex, enum DBInterface::QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType);
 		virtual bool writeQuadrantToDB(TheWorld_Utils::MeshCacheBuffer& cache, TheWorld_Utils::MeshCacheBuffer::CacheQuadrantData& cacheQuadrantData, std::string strBuffer, enum QuadrantVertexStoreType vertexStoreType, bool& stop);
 		virtual void readQuadrantFromDB(TheWorld_Utils::MeshCacheBuffer& cache, std::string& meshId, std::string& strBuffer, enum DBInterface::QuadrantStatus& status, enum QuadrantVertexStoreType& vertexStoreType, TheWorld_Utils::TerrainEdit& terrainEdit);
-		virtual void finalizeDB(void);
+		virtual void finalizeDB();
 		virtual void deleteUnusedFiles(float gridStepInWU, size_t numVerticesPerSize, int level);
 		virtual void importExternalQuadrants(float gridStepInWU, size_t numVerticesPerSize, int level);
 		virtual void writeExternalQuadrants(float gridStepInWU, size_t numVerticesPerSize, int level, std::map<TheWorld_Utils::QuadrantPos, TheWorld_Utils::TerrainEdit>& externalQuadrants);
